@@ -79,6 +79,31 @@ function nop_camera_commons( string $file ): ?array {
 	];
 }
 
+/**
+ * Fetches a camera's Commons photo, sets it as the featured image and credits it in the caption.
+ *
+ * @param array<string, string> $c     The camera.
+ * @param int                   $id    Its post.
+ * @param string                $title Its title.
+ * @return string What happened, for the log.
+ */
+function nop_camera_image( array $c, int $id, string $title ): string {
+	$img = nop_camera_commons( $c['commons'] );
+	$att = $img ? media_sideload_image( $img['url'], $id, $title, 'id' ) : null;
+	if ( $img && is_int( $att ) ) {
+		$credit = $c['credit'] ?? $img['artist'];
+		wp_update_post( [
+			'ID'           => $att,
+			'post_excerpt' => sprintf( 'Photo: %s, %s, <a href="%s">Wikimedia Commons</a>', esc_html( $credit ), esc_html( $img['licence'] ), esc_url( $img['page'] ) ),
+		] );
+		update_post_meta( $att, '_wp_attachment_image_alt', $title );
+		set_post_thumbnail( $id, $att );
+		return 'image #' . $att . ' (' . $credit . ', ' . $img['licence'] . ')';
+	} else {
+		return 'image FAILED: ' . ( is_wp_error( $att ) ? $att->get_error_message() : 'not found on Commons' );
+	}
+}
+
 $created = 0;
 $skipped = 0;
 
@@ -88,7 +113,9 @@ foreach ( $cameras as $c ) {
 
 	$existing = get_page_by_path( $slug, OBJECT, 'post' );
 	if ( $existing ) {
-		WP_CLI::log( sprintf( '  skip    #%-5d %s', $existing->ID, $title ) );
+		// A camera whose photo failed last time gets another go.
+		$note = $c['commons'] && ! has_post_thumbnail( $existing ) ? ' — ' . nop_camera_image( $c, $existing->ID, $title ) : '';
+		WP_CLI::log( sprintf( '  skip    #%-5d %s%s', $existing->ID, $title, $note ) );
 		++$skipped;
 		continue;
 	}
@@ -124,23 +151,7 @@ foreach ( $cameras as $c ) {
 	// The single write path for kind: the term (the meta mirror and the camera term follow from it).
 	wp_set_object_terms( $id, 'camera', 'nop_kind' );
 
-	$note = 'no image';
-	if ( $c['commons'] ) {
-		$img = nop_camera_commons( $c['commons'] );
-		$att = $img ? media_sideload_image( $img['url'], $id, $title, 'id' ) : null;
-		if ( $img && is_int( $att ) ) {
-			$credit = $c['credit'] ?? $img['artist'];
-			wp_update_post( [
-				'ID'           => $att,
-				'post_excerpt' => sprintf( 'Photo: %s, %s, <a href="%s">Wikimedia Commons</a>', esc_html( $credit ), esc_html( $img['licence'] ), esc_url( $img['page'] ) ),
-			] );
-			update_post_meta( $att, '_wp_attachment_image_alt', $title );
-			set_post_thumbnail( $id, $att );
-			$note = 'image #' . $att . ' (' . $credit . ', ' . $img['licence'] . ')';
-		} else {
-			$note = 'image FAILED: ' . ( is_wp_error( $att ) ? $att->get_error_message() : 'not found on Commons' );
-		}
-	}
+	$note = $c['commons'] ? nop_camera_image( $c, (int) $id, $title ) : 'no image';
 
 	WP_CLI::log( sprintf( '  create  #%-5d %s — %s', $id, $title, $note ) );
 	++$created;
