@@ -12,7 +12,8 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   posts (#5045–5061): EOS R5, EOS R, 70D, 550D, EOS 600, Canonet QL17 GIII,
   Demi EE17, Mamiya RB67 Pro SD, Instax Mini 99, with Wikimedia Commons
   placeholders (credit + licence in the image caption). Instax Mini 99 has no
-  free image, so none. Re-run skips existing posts. All marked owned.
+  free image: Neil's product shot from Downloads (#5062) is on local only,
+  captioned as a placeholder. It's copyrighted, so replace it before live. Re-run skips existing posts. All marked owned.
   **For Neil:** which were sold (status had + parted); acquired dates; check
   "Canon 600" = EOS 600; own photos to replace placeholders. **Next:** a spec
   block on the single (fields + image credit; the caption isn't shown yet),
