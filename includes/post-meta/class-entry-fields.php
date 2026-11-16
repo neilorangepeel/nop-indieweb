@@ -33,7 +33,7 @@ final class Entry_Fields {
 		'rsvp_answer', 'rsvp_event', 'rsvp_when', 'rsvp_time', 'rsvp_where', 'rsvp_image',
 		'quote_text', 'quote_body', 'quote_author', 'quote_work',
 		'reply_count', 'reply_count_label', 'replies_label', 'repost_count',
-		'camera_line',
+		'camera_line', 'camera_name',
 		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
 		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away',
@@ -214,6 +214,7 @@ final class Entry_Fields {
 		$f['permalink']   = (string) get_permalink( $post_id );
 		$f['day']         = (string) get_the_date( 'j M Y', $post_id );
 		$f['date_time']   = $f['day'] . ' · ' . get_the_date( 'H:i', $post_id );
+		$f['camera_name'] = self::camera_name( $post_id );
 
 		if ( '' !== self::meta( $post_id, 'weather_temp_c' ) ) {
 			$summary            = self::meta( $post_id, 'weather_summary' );
@@ -429,22 +430,38 @@ final class Entry_Fields {
 	}
 
 	/**
-	 * The first photo's camera settings as one line, from what WordPress read out of the file at upload
-	 * ("X100V · 23mm · f/2 · 1/250s · ISO 400"); '' when the file carried none (an imported photo usually doesn't).
+	 * The camera(s) a post was taken with, from the Camera taxonomy, each linked to its page
+	 * ("<a href=…>Canon EOS R5</a>"); '' when none is tagged.
+	 */
+	private static function camera_name( int $post_id ): string {
+		$terms = get_the_terms( $post_id, \NOP\IndieWeb\Kind\Camera_Taxonomy::TAXONOMY );
+		if ( ! $terms || is_wp_error( $terms ) ) {
+			return '';
+		}
+		$links = [];
+		foreach ( $terms as $term ) {
+			$camera  = get_page_by_path( $term->slug, OBJECT, 'post' );
+			$url     = $camera instanceof \WP_Post ? (string) get_permalink( $camera ) : (string) get_term_link( $term );
+			$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $term->name ) . '</a>';
+		}
+		return implode( ', ', $links );
+	}
+
+	/**
+	 * The first photo's camera and settings as one line ("<a>Canon EOS R5</a> · 23mm · f/2 · 1/250s · ISO 400"): the
+	 * camera from the Camera taxonomy, linked to its page, or else the model WordPress read out of the file at upload,
+	 * unlinked. '' when there is neither (an imported photo usually has none). HTML: every part is escaped.
 	 */
 	private static function camera_line( int $post_id ): string {
 		$ids = array_filter( array_map( 'absint', (array) get_post_meta( $post_id, 'nop_indieweb_photo_ids', true ) ) );
 		$id  = $ids ? (int) reset( $ids ) : (int) get_post_thumbnail_id( $post_id );
 		$m   = $id ? ( wp_get_attachment_metadata( $id )['image_meta'] ?? [] ) : [];
-		if ( ! $m ) {
-			return '';
-		}
 		$shutter = (float) ( $m['shutter_speed'] ?? 0 );
 		return implode(
 			' · ',
 			array_filter(
 				[
-					trim( (string) ( $m['camera'] ?? '' ) ),
+					self::camera_name( $post_id ) ?: esc_html( trim( (string) ( $m['camera'] ?? '' ) ) ),
 					(float) ( $m['focal_length'] ?? 0 ) ? round( (float) $m['focal_length'] ) . 'mm' : '',
 					(float) ( $m['aperture'] ?? 0 ) ? 'f/' . round( (float) $m['aperture'], 1 ) : '',
 					$shutter ? ( $shutter < 1 ? '1/' . round( 1 / $shutter ) : round( $shutter, 1 ) ) . 's' : '',

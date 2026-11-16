@@ -20,6 +20,10 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   camera, aperture, seal-check, kind-camera. Orange Peel has the page.
   **Live:** after deploy run seed-cameras.php, then assign-cameras.php (dry
   run first). **Next:** a Camera filter on the Logbook.
+  **Dev done 16 Nov:** 14 cameras seeded (Instax placeholder uploaded by hand),
+  backfill applied: 36 posts (iPhone 15 Pro 31, 14 Pro 2, R5 2, 12 mini 1).
+  Then `camera_line` links the tagged camera to its page (else the EXIF model,
+  unlinked), and new `camera_name` (linked tagged cameras, any kind).
 
 - **16 Nov, Camera collection (on `develop`, not pushed; local only).** New
   kind Camera under Collection, 10 new meta fields (collection_status/acquired/
