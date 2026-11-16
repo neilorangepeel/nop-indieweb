@@ -8,8 +8,6 @@
  * Usage: studio wp eval-file wp-content/plugins/nop-indieweb/bin/assign-cameras.php [apply]
  */
 
-declare( strict_types=1 );
-
 use NOP\IndieWeb\Kind\Camera_Taxonomy;
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {

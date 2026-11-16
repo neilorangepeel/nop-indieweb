@@ -12,8 +12,6 @@
  * Usage: studio wp eval-file wp-content/plugins/nop-indieweb/bin/seed-cameras.php
  */
 
-declare( strict_types=1 );
-
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit;
 }
