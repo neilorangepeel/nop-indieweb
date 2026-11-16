@@ -5,6 +5,20 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 ## Where we are (14 Nov 2026)
 
+- **16 Nov, Camera collection (on `develop`, not pushed; local only).** New
+  kind Camera under Collection, 10 new meta fields (collection_status/acquired/
+  parted shared; camera_make/model/exif_model/type/format/mount/year), shown as
+  plain fields in the Post Kind panel. `bin/seed-cameras.php` made 9 local
+  posts (#5045–5061): EOS R5, EOS R, 70D, 550D, EOS 600, Canonet QL17 GIII,
+  Demi EE17, Mamiya RB67 Pro SD, Instax Mini 99, with Wikimedia Commons
+  placeholders (credit + licence in the image caption). Instax Mini 99 has no
+  free image, so none. Re-run skips existing posts. All marked owned.
+  **For Neil:** which were sold (status had + parted); acquired dates; check
+  "Canon 600" = EOS 600; own photos to replace placeholders. **Next:** a spec
+  block on the single (fields + image credit; the caption isn't shown yet),
+  the camera listing its photos by EXIF model, breadcrumb on /kind/camera/
+  reads Collection / Logbook / Camera. Live needs the seed run after deploy.
+
 - **RESUME HERE (14 Nov):** everything below is on `develop` and on dev
   (pushed 14 Nov); live is still 0.10.2. On dev, not live: 0.11.0 categories,
   0.12.0 Match, the subject hashtag rule + `bin/merge-subjects.php`, the photo

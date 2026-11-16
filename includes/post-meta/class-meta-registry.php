@@ -510,6 +510,48 @@ class Registry {
 				'description' => 'Site name of the cited target (h-cite p-publication / source host).',
 			] ),
 
+			// ── Collection (shared by every collection item) and Camera ──────────
+			'nop_indieweb_collection_status' => array_merge( $string, [
+				'label'       => __( 'Owned or had', 'nop-indieweb' ),
+				'description' => 'owned (still have it) or had (owned before).',
+			] ),
+			'nop_indieweb_collection_acquired' => array_merge( $string, [
+				'label'       => __( 'Acquired', 'nop-indieweb' ),
+				'description' => 'When the item arrived: YYYY or YYYY-MM.',
+			] ),
+			'nop_indieweb_collection_parted' => array_merge( $string, [
+				'label'       => __( 'Parted with', 'nop-indieweb' ),
+				'description' => 'When the item went: YYYY or YYYY-MM. Only for had.',
+			] ),
+			'nop_indieweb_camera_make' => array_merge( $string, [
+				'label'       => __( 'Camera Make', 'nop-indieweb' ),
+				'description' => 'Brand, e.g. Canon.',
+			] ),
+			'nop_indieweb_camera_model' => array_merge( $string, [
+				'label'       => __( 'Camera Model', 'nop-indieweb' ),
+				'description' => 'Model as it is spoken, e.g. EOS R5.',
+			] ),
+			'nop_indieweb_camera_exif_model' => array_merge( $string, [
+				'label'       => __( 'Camera EXIF Model', 'nop-indieweb' ),
+				'description' => 'The exact camera string photos carry in EXIF, so the camera can find its photos.',
+			] ),
+			'nop_indieweb_camera_type' => array_merge( $string, [
+				'label'       => __( 'Camera Type', 'nop-indieweb' ),
+				'description' => 'Mirrorless, DSLR, SLR, rangefinder, compact, medium format, instant, phone.',
+			] ),
+			'nop_indieweb_camera_format' => array_merge( $string, [
+				'label'       => __( 'Camera Format', 'nop-indieweb' ),
+				'description' => 'Film or sensor format, e.g. 35mm film, 120 film, full frame, APS-C.',
+			] ),
+			'nop_indieweb_camera_mount' => array_merge( $string, [
+				'label'       => __( 'Lens Mount', 'nop-indieweb' ),
+				'description' => 'Lens mount, or Fixed with the lens for a fixed-lens camera.',
+			] ),
+			'nop_indieweb_camera_year' => array_merge( $string, [
+				'label'       => __( 'Camera Year', 'nop-indieweb' ),
+				'description' => 'Year the model was released.',
+			] ),
+
 			// ── Film / watch ─────────────────────────────────────────────────────
 			'nop_indieweb_film_title'   => array_merge( $string, [
 				'label'       => __( 'Film Title', 'nop-indieweb' ),

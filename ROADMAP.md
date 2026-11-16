@@ -62,6 +62,8 @@ Last.fm or MusicBrainz as the lookup provider. Listen kind, sub-panel, `u-listen
 
 The big one. Multi-week build.
 
+**Started 16 Nov 2026 with Camera.** Model decided: **one post per item** (catalogue feel comes from the archive grid; prose optional in the canvas). Camera added under Collection. Shared fields every collection item uses: `nop_indieweb_collection_status` (owned/had), `_acquired`, `_parted` (YYYY or YYYY-MM). Camera fields: `nop_indieweb_camera_make`, `_model`, `_exif_model` (exact EXIF string, to link photos), `_type`, `_format`, `_mount`, `_year`. Cover = featured image, credit in the attachment caption; post date = acquired. Seeded by `bin/seed-cameras.php`. Music/film/book follow the same pattern when built.
+
 - `nop_kind` term `collection` (assumes Phase 1 done) + child terms `music`, `film`, `book` (already seeded in `HIERARCHICAL_KINDS`).
 - `collection_format` taxonomy: music, film, book, game, etc.
 - `collection_format_type` taxonomy: vinyl, cd, tape, bluray, dvd, hardback, ebook, etc.

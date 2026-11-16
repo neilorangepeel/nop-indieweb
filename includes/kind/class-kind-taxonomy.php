@@ -61,6 +61,7 @@ class Kind_Taxonomy {
 		'music'      => 'A music album or release in the collection.',
 		'film'       => 'A film owned on physical or digital media.',
 		'book'       => 'A book owned or read.',
+		'camera'     => 'A camera owned now or owned before.',
 	];
 
 	/**
@@ -104,17 +105,19 @@ class Kind_Taxonomy {
 			'music'      => __( 'Music',       'nop-indieweb' ),
 			'film'       => __( 'Film',        'nop-indieweb' ),
 			'book'       => __( 'Book',        'nop-indieweb' ),
+			'camera'     => __( 'Camera',      'nop-indieweb' ),
 		];
 	}
 
-	// collection → {music, film, book}; format detail (vinyl, cd, dvd, etc.) goes on tags.
+	// collection → {music, film, book, camera}; format detail (vinyl, cd, dvd, etc.) goes on tags.
 	const HIERARCHICAL_KINDS = [
 		'collection' => [
 			'name'     => 'Collection',
 			'children' => [
 				'music' => 'Music',
 				'film'  => 'Film',
-				'book'  => 'Book',
+				'book'   => 'Book',
+				'camera' => 'Camera',
 			],
 		],
 	];
@@ -402,6 +405,24 @@ class Kind_Taxonomy {
 				'label'          => __( 'Listen', 'nop-indieweb' ),
 				'fields'         => [],
 				'layout'         => '',
+				'title_from_url' => false,
+			],
+			// A camera in the collection: one post per camera, the cover is the featured image.
+			'camera' => [
+				'label'          => __( 'Camera', 'nop-indieweb' ),
+				'fields'         => [
+					[ 'key' => 'nop_indieweb_camera_make',        'label' => __( 'Make', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_model',       'label' => __( 'Model', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_type',        'label' => __( 'Type', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_format',      'label' => __( 'Format', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_mount',       'label' => __( 'Lens mount', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_year',        'label' => __( 'Year released', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_camera_exif_model',  'label' => __( 'EXIF model', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_collection_status',  'label' => __( 'Owned or had', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_collection_acquired', 'label' => __( 'Acquired', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_collection_parted',  'label' => __( 'Parted with', 'nop-indieweb' ) ],
+				],
+				'layout'         => '<!-- wp:paragraph /-->',
 				'title_from_url' => false,
 			],
 		];
