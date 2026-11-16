@@ -5,6 +5,11 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 ## Where we are (14 Nov 2026)
 
+- **16 Nov, Photos block `stack` layout (on `develop`, not pushed).** Every
+  photo whole at its own shape, one under another, the map last, each in the
+  lightbox; `is-one` when there is a single picture. Orange Peel's single post
+  uses it (the overlay keeps the strip). block.json enum, render.php, style.css.
+
 - **16 Nov, Camera taxonomy (on `develop`, not pushed; local only).** New
   `nop_camera` taxonomy (`includes/kind/class-camera-taxonomy.php`), URLs
   `/camera/{slug}/`, one term per camera post (same slug, kept in step on save).

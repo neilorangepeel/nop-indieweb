@@ -150,3 +150,13 @@
 
 /* In a grid the map is one tile among several, often narrow: its credit wraps rather than running off the tile. */
 .nop-photos.is-grid .nop-photos__credit { left: var(--nop-photos-inset, 0.75rem); height: auto; padding-block: 0.35em; border-radius: 0.875rem; line-height: 1.3; white-space: normal; text-align: right; justify-self: end; width: max-content; max-width: calc(100% - 2 * var(--nop-photos-inset, 0.75rem)); margin-inline-start: auto; }
+
+/* Layout stack: every photo whole at its own shape, one under another (the map last), each opening in the lightbox. */
+.nop-photos.is-stack { overflow: visible; height: auto; aspect-ratio: auto; }
+
+.nop-photos.is-stack .wp-block-gallery.has-nested-images.nop-photos__track { display: flex; flex-direction: column; gap: var(--nop-photos-gap, 0.5rem); height: auto; overflow: visible; scroll-snap-type: none; }
+
+.nop-photos.is-stack .wp-block-gallery.has-nested-images.nop-photos__track figure.wp-block-image:not(#individual-image) { width: 100%; height: auto; margin: 0; scroll-snap-align: none; }
+
+.nop-photos.is-stack .wp-block-gallery.has-nested-images.nop-photos__track figure.wp-block-image:not(#individual-image) img { width: 100%; height: auto; max-height: var(--nop-photos-max-height, none); object-fit: contain !important /* !important: the Image block's inline object-fit */; object-position: left top; }
+

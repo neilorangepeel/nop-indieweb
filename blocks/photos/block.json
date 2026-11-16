@@ -55,7 +55,8 @@
 			"type": "string",
 			"enum": [
 				"strip",
-				"grid"
+				"grid",
+				"stack"
 			],
 			"default": "strip"
 		}

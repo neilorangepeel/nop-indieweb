@@ -1,8 +1,9 @@
 <?php
 /**
  * Photos: the post's photos (nop_indieweb_photo_ids; else the first Video block in the post, playing in place; else the
- * featured image), one at a time, filling the block's height (layout strip), or all of them composed as a grid (layout
- * grid); with the map attribute, the post's map after them.
+ * featured image), one at a time, filling the block's height (layout strip), all of them composed as a grid (layout
+ * grid), or all of them one under another, each whole at its own shape (layout stack); with the map attribute, the
+ * post's map after them.
  * They are a core Gallery of core Image blocks with Expand on click, so the full-size view is WordPress's own lightbox,
  * stepping through the gallery. This block adds only the strip: several photos get previous and next, a count ("2 / 3"),
  * and swiping (a scroll-snap strip). The first photo's shape is published as --nop-photos-ratio, so a theme can size the
@@ -146,6 +147,18 @@ if ( '' !== $map_slide ) {
 	$at      = (int) strrpos( $gallery, '</figure>' );
 	$gallery = substr( $gallery, 0, $at ) . $map_slide . substr( $gallery, $at );
 }
+// Layout stack (a theme's page for the post): every photo whole, one under another, the map last; is-one when there is
+// only the one picture, so a theme can hold it in view.
+if ( 'stack' === ( $attributes['layout'] ?? 'strip' ) ) {
+	$wrapper = get_block_wrapper_attributes( [
+		'class' => 'nop-photos is-stack' . ( 1 === $n ? ' is-one' : '' ),
+		'style' => '--nop-photos-ratio:' . $ratio,
+	] );
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributes from get_block_wrapper_attributes(), the gallery rendered by core, every string escaped above.
+	echo '<div ' . $wrapper . '>' . $gallery . '</div>';
+	return;
+}
+
 if ( $grid ) {
 	$tiles   = min( count( $ids ), $visible ) + ( '' !== $map_slide ? 1 : 0 );
 	$wrapper = get_block_wrapper_attributes( [
