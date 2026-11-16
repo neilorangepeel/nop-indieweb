@@ -515,6 +515,10 @@ class Registry {
 				'label'       => __( 'Owned or had', 'nop-indieweb' ),
 				'description' => 'owned (still have it) or had (owned before).',
 			] ),
+			'nop_indieweb_collection_count' => array_merge( $string, [
+				'label'       => __( 'How many', 'nop-indieweb' ),
+				'description' => 'How many of this item are owned, when more than one (e.g. 2).',
+			] ),
 			'nop_indieweb_collection_acquired' => array_merge( $string, [
 				'label'       => __( 'Acquired', 'nop-indieweb' ),
 				'description' => 'When the item arrived: YYYY or YYYY-MM.',

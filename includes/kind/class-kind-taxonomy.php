@@ -419,6 +419,7 @@ class Kind_Taxonomy {
 					[ 'key' => 'nop_indieweb_camera_year',        'label' => __( 'Year released', 'nop-indieweb' ) ],
 					[ 'key' => 'nop_indieweb_camera_exif_model',  'label' => __( 'EXIF model', 'nop-indieweb' ) ],
 					[ 'key' => 'nop_indieweb_collection_status',  'label' => __( 'Owned or had', 'nop-indieweb' ) ],
+					[ 'key' => 'nop_indieweb_collection_count',   'label' => __( 'How many', 'nop-indieweb' ) ],
 					[ 'key' => 'nop_indieweb_collection_acquired', 'label' => __( 'Acquired', 'nop-indieweb' ) ],
 					[ 'key' => 'nop_indieweb_collection_parted',  'label' => __( 'Parted with', 'nop-indieweb' ) ],
 				],

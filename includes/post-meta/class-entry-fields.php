@@ -34,6 +34,7 @@ final class Entry_Fields {
 		'quote_text', 'quote_body', 'quote_author', 'quote_work',
 		'reply_count', 'reply_count_label', 'replies_label', 'repost_count',
 		'camera_line',
+		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
 		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away',
 	];
@@ -101,6 +102,27 @@ final class Entry_Fields {
 
 	private static function meta( int $post_id, string $key ): string {
 		return (string) get_post_meta( $post_id, 'nop_indieweb_' . $key, true );
+	}
+
+	/** "Owned", "Owned ×2 · since Jul 2025", "Had · 2005–2012": a collection item's status, count and dates. */
+	private static function collection_owned( int $post_id ): string {
+		$month = static function ( string $value ): string {
+			$date = preg_match( '/^\d{4}-\d{2}/', $value ) ? date_create_immutable( substr( $value, 0, 7 ) . '-01' ) : false;
+			return $date ? (string) wp_date( 'M Y', $date->getTimestamp() ) : $value;
+		};
+		$had      = 'had' === self::meta( $post_id, 'collection_status' );
+		$count    = (int) self::meta( $post_id, 'collection_count' );
+		$acquired = $month( self::meta( $post_id, 'collection_acquired' ) );
+		$parted   = $month( self::meta( $post_id, 'collection_parted' ) );
+		$line     = $had ? __( 'Had', 'nop-indieweb' ) : __( 'Owned', 'nop-indieweb' );
+		$line    .= $count > 1 ? ' ×' . $count : '';
+		if ( $had && ( $acquired || $parted ) ) {
+			$line .= ' · ' . trim( $acquired . '–' . $parted, '–' );
+		} elseif ( $acquired ) {
+			/* translators: %s: month and year acquired, e.g. Jul 2025. */
+			$line .= ' · ' . sprintf( __( 'since %s', 'nop-indieweb' ), $acquired );
+		}
+		return $line;
 	}
 
 	/** An event's date as a timestamp, read in the site's timezone unless it carries its own offset; 0 when unreadable. */
@@ -295,6 +317,22 @@ final class Entry_Fields {
 				$f['watch_country']  = self::meta( $post_id, 'film_country' );
 				$f['source_url']     = self::meta( $post_id, 'source_url' );
 				$f['source_label']   = $f['source_url'] ? 'Letterboxd' : '';
+				break;
+
+			case 'camera':
+				$f['camera_type']   = self::meta( $post_id, 'camera_type' );
+				$f['camera_format'] = self::meta( $post_id, 'camera_format' );
+				$f['camera_mount']  = self::meta( $post_id, 'camera_mount' );
+				$f['camera_year']   = self::meta( $post_id, 'camera_year' );
+				$f['camera_owned']  = self::collection_owned( $post_id );
+				// The cover's credit (a placeholder's source and licence), from its caption.
+				$cover                     = (int) get_post_thumbnail_id( $post_id );
+				$f['camera_image_credit']  = $cover ? wp_kses( (string) wp_get_attachment_caption( $cover ), [ 'a' => [ 'href' => [] ] ] ) : '';
+				$term                      = get_term_by( 'slug', (string) get_post_field( 'post_name', $post_id ), \NOP\IndieWeb\Kind\Camera_Taxonomy::TAXONOMY );
+				$count                     = $term instanceof \WP_Term ? (int) $term->count : 0;
+				/* translators: %d: number of posts with photos taken with this camera. */
+				$f['camera_photos_label']  = $count ? sprintf( _n( '%d post taken with it', 'All %d posts taken with it', $count, 'nop-indieweb' ), $count ) : '';
+				$f['camera_photos_url']    = $count ? (string) get_term_link( $term ) : '';
 				break;
 
 			case 'listen':

@@ -24,9 +24,9 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 
 // make, model, type, format, mount, year, exif (exact EXIF camera string, '' for film),
 // status (owned|had), acquired (YYYY-MM or ''), commons (file name, '' for none),
-// credit (optional: overrides the Commons artist when it is messy).
+// credit (optional: overrides the Commons artist when it is messy), count (optional: how many).
 $cameras = [
-	[ 'make' => 'Canon', 'model' => 'EOS R5', 'type' => 'Mirrorless', 'format' => 'Full frame', 'mount' => 'Canon RF', 'year' => '2020', 'exif' => 'Canon EOS R5', 'status' => 'owned', 'acquired' => '2025-07', 'commons' => 'Canon EOS R5.jpg' ],
+	[ 'make' => 'Canon', 'model' => 'EOS R5', 'type' => 'Mirrorless', 'format' => 'Full frame', 'mount' => 'Canon RF', 'year' => '2020', 'exif' => 'Canon EOS R5', 'status' => 'owned', 'acquired' => '2025-07', 'commons' => 'Canon EOS R5.jpg', 'count' => '2' ],
 	[ 'make' => 'Canon', 'model' => 'EOS R', 'type' => 'Mirrorless', 'format' => 'Full frame', 'mount' => 'Canon RF', 'year' => '2018', 'exif' => 'Canon EOS R', 'status' => 'owned', 'acquired' => '2026-02', 'commons' => 'Canon EOS R.jpg', 'credit' => 'Tycho' ],
 	[ 'make' => 'Canon', 'model' => 'EOS 70D', 'type' => 'DSLR', 'format' => 'APS-C', 'mount' => 'Canon EF/EF-S', 'year' => '2013', 'exif' => 'Canon EOS 70D', 'status' => 'owned', 'acquired' => '', 'commons' => 'Canon EOS 70D Front WithLens.jpg' ],
 	[ 'make' => 'Canon', 'model' => 'EOS 550D', 'type' => 'DSLR', 'format' => 'APS-C', 'mount' => 'Canon EF/EF-S', 'year' => '2010', 'exif' => 'Canon EOS Kiss X4', 'status' => 'owned', 'acquired' => '2012-06', 'commons' => 'Canon EOS Kiss X4 (EOS 550D).JPG' ],
@@ -36,6 +36,13 @@ $cameras = [
 	[ 'make' => 'Mamiya', 'model' => 'RB67 Pro SD', 'type' => 'Medium format SLR', 'format' => '120 film, 6×7', 'mount' => 'Mamiya RB67', 'year' => '1990', 'exif' => '', 'status' => 'owned', 'acquired' => '', 'commons' => 'Mamiya RB 67 ProSD.jpg' ],
 	// No freely licensed photo of the Mini 99 on Commons yet: made without an image.
 	[ 'make' => 'Fujifilm', 'model' => 'Instax Mini 99', 'type' => 'Instant', 'format' => 'Instax Mini', 'mount' => 'Fixed', 'year' => '2024', 'exif' => '', 'status' => 'owned', 'acquired' => '', 'commons' => '' ],
+	// Phones: the EXIF model is the phone's name without "Apple".
+	[ 'make' => 'Apple', 'model' => 'iPhone 15 Pro', 'type' => 'Phone', 'format' => 'Phone sensor', 'mount' => 'Fixed (three lenses)', 'year' => '2023', 'exif' => 'iPhone 15 Pro', 'status' => 'owned', 'acquired' => '2024-07', 'commons' => 'Apple iPhone 15 Pro.jpg' ],
+	[ 'make' => 'Apple', 'model' => 'iPhone 14 Pro', 'type' => 'Phone', 'format' => 'Phone sensor', 'mount' => 'Fixed (three lenses)', 'year' => '2022', 'exif' => 'iPhone 14 Pro', 'status' => 'owned', 'acquired' => '2023-11', 'commons' => 'IPhone 14 Pro.jpg', 'credit' => 'iGeeksBlog' ],
+	[ 'make' => 'Apple', 'model' => 'iPhone 12 mini', 'type' => 'Phone', 'format' => 'Phone sensor', 'mount' => 'Fixed (two lenses)', 'year' => '2020', 'exif' => 'iPhone 12 mini', 'status' => 'owned', 'acquired' => '', 'commons' => 'IPhone 12 mini.jpg' ],
+	// No product photo of the plain iPhone 11 on Commons (only the 11 Pro).
+	[ 'make' => 'Apple', 'model' => 'iPhone 11', 'type' => 'Phone', 'format' => 'Phone sensor', 'mount' => 'Fixed (two lenses)', 'year' => '2019', 'exif' => 'iPhone 11', 'status' => 'owned', 'acquired' => '', 'commons' => '' ],
+	[ 'make' => 'Apple', 'model' => 'iPhone 7', 'type' => 'Phone', 'format' => 'Phone sensor', 'mount' => 'Fixed', 'year' => '2016', 'exif' => 'iPhone 7', 'status' => 'owned', 'acquired' => '2016-10', 'commons' => 'IPhone 7 - A1778 Rose Gold - Back (retouch) (white BG no shadow).jpg', 'credit' => 'MacRepairDundee.co.uk' ],
 ];
 
 /**
@@ -103,6 +110,7 @@ foreach ( $cameras as $c ) {
 			'nop_indieweb_camera_exif_model'   => $c['exif'],
 			'nop_indieweb_collection_status'   => $c['status'],
 			'nop_indieweb_collection_acquired' => $c['acquired'],
+			'nop_indieweb_collection_count'    => $c['count'] ?? '',
 		],
 	];
 	// The post date is when the camera arrived, where that is known.
@@ -115,7 +123,7 @@ foreach ( $cameras as $c ) {
 		WP_CLI::warning( $title . ': ' . $id->get_error_message() );
 		continue;
 	}
-	// The single write path for kind: the term (the meta mirror follows from it).
+	// The single write path for kind: the term (the meta mirror and the camera term follow from it).
 	wp_set_object_terms( $id, 'camera', 'nop_kind' );
 
 	$note = 'no image';

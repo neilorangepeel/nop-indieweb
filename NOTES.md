@@ -5,6 +5,22 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 ## Where we are (14 Nov 2026)
 
+- **16 Nov, Camera taxonomy (on `develop`, not pushed; local only).** New
+  `nop_camera` taxonomy (`includes/kind/class-camera-taxonomy.php`), URLs
+  `/camera/{slug}/`, one term per camera post (same slug, kept in step on save).
+  Posts get cameras from their photos' EXIF (`image_meta['camera']`: photo
+  ids, featured image, Image blocks) matched to `camera_exif_model`; only ever
+  adds, so film cameras ticked by hand stay; camera posts are skipped.
+  `bin/assign-cameras.php` backfills (dry run unless `apply`; local: 1 post).
+  Five iPhones added to the seed (15 Pro, 14 Pro, 12 mini, 11 no image, 7);
+  R5 count 2 (new field `nop_indieweb_collection_count`, one post per model).
+  Entry_Fields gains camera_type/format/mount/year, camera_owned ("Owned ×2 ·
+  since Jul 2025"), camera_image_credit, camera_photos_label/url. A Query Loop
+  with `"nopCamera":true` lists posts taken with the camera on screen. Icons
+  camera, aperture, seal-check, kind-camera. Orange Peel has the page.
+  **Live:** after deploy run seed-cameras.php, then assign-cameras.php (dry
+  run first). **Next:** a Camera filter on the Logbook.
+
 - **16 Nov, Camera collection (on `develop`, not pushed; local only).** New
   kind Camera under Collection, 10 new meta fields (collection_status/acquired/
   parted shared; camera_make/model/exif_model/type/format/mount/year), shown as
