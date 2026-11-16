@@ -3,14 +3,26 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## Where we are (14 Nov 2026)
+## Where we are (16 Nov 2026)
 
-- **16 Nov, Photos block `stack` layout (on `develop`, not pushed).** Every
+- **RESUME HERE (16 Nov):** all on `develop` and on dev (pushed 16 Nov, CI
+  green); live is still 0.10.2 (38 commits on develop not on main). New on dev
+  16 Nov: Camera kind + 14 camera posts seeded, `nop_camera` taxonomy (36 posts
+  tagged on dev by `bin/assign-cameras.php apply`), camera fields in
+  Entry_Fields (camera_line links the camera), Photos block `stack` layout.
+  **Waiting on Neil:** which cameras were sold (status had + dates), acquired
+  dates, own photos to replace placeholders (Instax Mini 99 image is
+  copyrighted: dev/local only); plus the 14 Nov items below (SG Optimizer on
+  dev, 19 unsorted tags, the live-photos cleanup script). **Next:** a Camera
+  filter on the Logbook; going live is the wp-deploy skill, then on live
+  `bin/seed-cameras.php` and `bin/assign-cameras.php` (dry run first).
+
+- **16 Nov, Photos block `stack` layout (on `develop`, on dev).** Every
   photo whole at its own shape, one under another, the map last, each in the
   lightbox; `is-one` when there is a single picture. Orange Peel's single post
   uses it (the overlay keeps the strip). block.json enum, render.php, style.css.
 
-- **16 Nov, Camera taxonomy (on `develop`, not pushed; local only).** New
+- **16 Nov, Camera taxonomy (on `develop`, on dev).** New
   `nop_camera` taxonomy (`includes/kind/class-camera-taxonomy.php`), URLs
   `/camera/{slug}/`, one term per camera post (same slug, kept in step on save).
   Posts get cameras from their photos' EXIF (`image_meta['camera']`: photo
@@ -45,7 +57,7 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   the camera listing its photos by EXIF model, breadcrumb on /kind/camera/
   reads Collection / Logbook / Camera. Live needs the seed run after deploy.
 
-- **RESUME HERE (14 Nov):** everything below is on `develop` and on dev
+- **Earlier (14 Nov):** everything below is on `develop` and on dev
   (pushed 14 Nov); live is still 0.10.2. On dev, not live: 0.11.0 categories,
   0.12.0 Match, the subject hashtag rule + `bin/merge-subjects.php`, the photo
   work (phone shrink, Photo_Metadata, colour profiles, Bluesky 2048px).
@@ -128,7 +140,7 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   data until `bin/retire-categories-except-work.php apply` runs there, and the
   hashtag rule tags any post saved on dev.
 
-- **RESUME HERE: 0.10.2 is live (11 Nov): Logbook performance and the audit
+- **Earlier (11 Nov): 0.10.2 is live: Logbook performance and the audit
   fixes.** Live after the release: `/`, `/logbook/`, `?tag=belfast`,
   `?kind=note` all 200 in about 0.5 s. Timed on dev 11 Nov: `/logbook/`,
   `?tag=belfast`, `?kind=note`, `?tag=belfast+film` each 1.1 to 1.3 s on a
@@ -362,7 +374,7 @@ them; `posts_per_page => -1` only in migrations and the cached counts.
 
 ## Next
 
-- See RESUME HERE (14 Nov) at the top: SiteGround settings on dev, the
+- See RESUME HERE (16 Nov) at the top: SiteGround settings on dev, the
   unsorted tags, the existing-photos script; then release 0.12.0 (wp-deploy)
   and run `bin/merge-subjects.php` (dry run, then apply) on live.
 - **Match kind, next steps:** (1) Neil is getting an API-Football key: add
