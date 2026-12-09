@@ -166,6 +166,7 @@ final class Browse {
 			$p->add_class( 'nop-wall' );
 			$p->set_attribute( 'data-wp-router-region', 'nop-indieweb/wall' );
 			$p->set_attribute( 'data-wp-watch', 'callbacks.holdFocus' );
+			$p->set_attribute( 'data-wp-bind--aria-busy', 'state.wallBusy' );
 			$p->set_attribute( 'data-wp-on--click', 'actions.follow' );
 			$p->set_attribute( 'data-wp-on--pointerover', 'actions.prefetch' );
 			$p->set_attribute( 'data-wp-on--pointerout', 'actions.cancelPrefetch' );

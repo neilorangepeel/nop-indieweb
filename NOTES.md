@@ -3,6 +3,28 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## WordPress 7.2 work (9 Dec 2026, not pushed)
+
+- **RESUME HERE:** committed on `develop` locally, **not pushed** (pushing
+  deploys to dev). Pairs with Orange Peel `main` of the same day. Local site on
+  WP 7.2. Compatibility: no 7.2 deprecations used; PHPStan clean, PHPUnit 86 OK.
+- **Shuffle link** (`Wall_Filters::mark()`, class `nop-wall-shuffle`): href is
+  the current view plus `random` (core 7.2 redirects to one of its posts);
+  removed before 7.2, if random redirects are off, or on a core search.
+- **Busy wall:** `state.wallBusy` (browse.js) reads core/router's
+  `state.navigating` and `state.initiator` (7.2); the wall's own navigations
+  name themselves `nop-indieweb/wall`, entries `nop-indieweb/entry`, so
+  opening an entry never dims the wall. Bound as `aria-busy` on the wall's
+  <main>; overlay.css fades the posts after 200 ms. Before 7.2: never busy.
+  **Not yet seen in a browser.**
+- **Ability `nop-indieweb/draft-entry`** (`includes/class-abilities.php`):
+  Micropub properties (content, name, bookmark-of, like-of, in-reply-to,
+  repost-of, category) through the same services as the phone; always a
+  draft, so nothing syndicates until Neil publishes. `edit_posts`. Tested
+  (note, bookmark, empty input, logged out); test drafts trashed. Needs an MCP
+  adapter on the site for Claude to call it remotely.
+- Version not bumped (still 0.12.0); bump on release.
+
 ## Where we are (16 Nov 2026)
 
 - **RESUME HERE (16 Nov):** all on `develop` and on dev (pushed 16 Nov, CI

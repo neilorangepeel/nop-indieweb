@@ -375,6 +375,19 @@ final class Wall_Filters {
 			}
 			return $content;
 		}
+		// Shuffle: one entry at random from the view as it stands (core sends any view with ?random to one of its posts,
+		// WordPress 7.2+). Gone where core can't do it, and on a search, which core never randomises.
+		if ( preg_match( '/\bnop-wall-shuffle\b/', $class ) ) {
+			if ( ! function_exists( 'wp_is_random_content_redirect_enabled' ) || ! wp_is_random_content_redirect_enabled() || is_search() ) {
+				return '';
+			}
+			$p = new \WP_HTML_Tag_Processor( $content );
+			if ( $p->next_tag( [ 'tag_name' => 'a' ] ) ) {
+				$p->set_attribute( 'href', add_query_arg( 'random', '', Logbook::is_logbook() ? self::url( [] ) : get_pagenum_link( 1, false ) ) );
+				$p->set_attribute( 'rel', 'nofollow' );
+			}
+			return $p->get_updated_html();
+		}
 		if ( ! Logbook::is_logbook() || ! preg_match( '/\bnop-wall-(status|clear|all-kinds|chips|applied|idle|summary)\b/', $class, $m ) ) {
 			return $content;
 		}

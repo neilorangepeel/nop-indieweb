@@ -127,3 +127,12 @@ html.nop-entry-closing body > .nop-entry { display: none; }
 @media (prefers-reduced-motion: reduce) {
 	html.nop-entry-open:not(.nop-entry-closing) body::before { transition: none; }
 }
+
+/* The wall on its way (state.wallBusy, WordPress 7.2+): its entries fade back a little, only once the wait is long
+   enough to notice, so a quick swap never flickers. aria-busy tells assistive technology the same. */
+.nop-wall .wp-block-post-template { transition: opacity var(--nop-motion-fast, 150ms) ease; }
+.nop-wall[aria-busy="true"] .wp-block-post-template { opacity: var(--nop-wall-busy, 0.45); transition-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	.nop-wall .wp-block-post-template { transition: none; }
+}

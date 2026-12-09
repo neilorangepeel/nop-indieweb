@@ -35,6 +35,8 @@
 import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
 
 const REGION = 'data-wp-router-region';
+// Named as the initiator of the wall's own navigations, so state.wallBusy can tell them from opening an entry.
+const WALL = 'nop-indieweb/wall';
 const entries = new Map();
 // Entries made ready for the router, by address: the wall they were built against, and the promise.
 const ready = new Map();
@@ -477,6 +479,12 @@ const { state, actions } = store( 'nop-indieweb/browse', {
 				store( 'core/router' ).state.url.split( '#' )[ 0 ] === state.entryUrl.split( '#' )[ 0 ]
 			);
 		},
+		// The wall is on its way (a filter, a search, a page): core's router says so while it fetches (WordPress 7.2+;
+		// before that, never). Opening an entry is not the wall changing, so only the wall's own navigations count.
+		get wallBusy() {
+			const router = store( 'core/router' ).state;
+			return !! router.navigating && WALL === router.initiator;
+		},
 	},
 	actions: {
 		follow: withSyncEvent( function* ( event ) {
@@ -506,9 +514,9 @@ const { state, actions } = store( 'nop-indieweb/browse', {
 			// A choice in the bar swaps the wall at once (no cross-fade: the bar itself is in the picture, and fading it
 			// read as the drawer flickering); pagination keeps its transition.
 			if ( inBar ) {
-				yield routerActions.navigate( link.href );
+				yield routerActions.navigate( link.href, { initiator: WALL } );
 			} else {
-				yield withTransition( () => routerActions.navigate( link.href ) );
+				yield withTransition( () => routerActions.navigate( link.href, { initiator: WALL } ) );
 			}
 			state.filtersOpen = keepOpen;
 			// The wall is new: entries made ready against the old one are rebuilt when next wanted.
@@ -647,7 +655,7 @@ const { state, actions } = store( 'nop-indieweb/browse', {
 			const { actions: routerActions } = yield router();
 			const typed = form.querySelector( 'input[type="search"]' );
 			const wasFocused = document.activeElement === typed;
-			yield routerActions.navigate( href, { replace: 'submit' !== event.type } );
+			yield routerActions.navigate( href, { replace: 'submit' !== event.type, initiator: WALL } );
 			markPills();
 			// The swap renders the field as the server saw it when the request left, so letters typed while the page was on
 			// its way would be lost, and the word misspelled under your fingers. It can also replace or move the field (Enter
@@ -736,7 +744,7 @@ const { state, actions } = store( 'nop-indieweb/browse', {
 				return;
 			}
 			const { actions: routerActions } = yield router();
-			const options = { replace, loadingAnimation: false };
+			const options = { replace, loadingAnimation: false, initiator: 'nop-indieweb/entry' };
 			document.documentElement.classList.remove( 'nop-entry-closing' );
 			state.entryUrl = href;
 			// The post grows into the entry: it carries the transition's name until the entry takes it.

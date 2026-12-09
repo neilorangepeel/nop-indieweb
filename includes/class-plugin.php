@@ -214,6 +214,7 @@ class Plugin {
 		( new \NOP\IndieWeb\Lookup\Film_Details() )->register();
 		( new Block_Bindings() )->register();
 		( new Endpoint( $services, $syndication_manager ) )->register();
+		( new Abilities( $services ) )->register();
 		( new Media_Endpoint() )->register();
 		( new \NOP\IndieWeb\Media\Photo_Metadata() )->register();
 		( new Token_Endpoint() )->register();
