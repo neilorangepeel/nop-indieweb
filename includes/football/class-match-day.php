@@ -375,6 +375,53 @@ class Match_Day {
 		return $body;
 	}
 
+	/**
+	 * Notes posted around a match that aren't takes yet (posted before the match post existed, or before match posts
+	 * existed at all): published notes with the match hashtag (or, with $any, every note) from an hour before kick-off
+	 * to 150 minutes after it, oldest first. With $apply each becomes a take, stamped with the minute it was posted.
+	 *
+	 * @return array<int,array{id:int,minute:string,text:string}>
+	 */
+	public static function gather( int $match_id, bool $apply = false, bool $any = false ): array {
+		$kickoff = (int) get_post_meta( $match_id, 'nop_indieweb_match_kickoff', true );
+		if ( ! $kickoff || self::KIND !== get_post_meta( $match_id, 'nop_indieweb_post_kind', true ) ) {
+			return [];
+		}
+		$ids   = get_posts( [
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 200,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'orderby'        => [ 'date' => 'ASC', 'ID' => 'ASC' ],
+			'tax_query'      => [ [ 'taxonomy' => Kind_Taxonomy::TAXONOMY, 'field' => 'slug', 'terms' => 'note' ] ],
+			'date_query'     => [ [
+				'column'    => 'post_date_gmt',
+				'after'     => gmdate( 'Y-m-d H:i:s', $kickoff - self::BEFORE ),
+				'before'    => gmdate( 'Y-m-d H:i:s', $kickoff + self::AFTER ),
+				'inclusive' => true,
+			] ],
+			'meta_query'     => [ [ 'key' => 'nop_indieweb_match_id', 'compare' => 'NOT EXISTS' ] ],
+		] );
+		$found = [];
+		foreach ( $ids as $id ) {
+			$post = get_post( (int) $id );
+			if ( ! $post || ( ! $any && ! self::has_hashtag( $post->post_content ) ) ) {
+				continue;
+			}
+			$time    = (int) get_post_time( 'U', true, $post );
+			$found[] = [
+				'id'     => (int) $id,
+				'minute' => Match_Clock::typed_minute( $post->post_content ) ?? Match_Clock::minute( $time - $kickoff ),
+				'text'   => wp_html_excerpt( wp_strip_all_tags( $post->post_content ), 60, '…' ),
+			];
+			if ( $apply ) {
+				( new self() )->attach( (int) $id, $match_id, $post->post_content, $time );
+			}
+		}
+		return $found;
+	}
+
 	private static function has_hashtag( string $content ): bool {
 		$tag = strtolower( (string) apply_filters( 'nop_indieweb_match_hashtag', 'UTB' ) );
 		return in_array( $tag, array_map( 'strtolower', Hashtags::extract( $content ) ), true );

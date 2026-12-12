@@ -19,6 +19,12 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   Boro: local match post #5076 with score, HT, venue, goals+assists, cards,
   subs, and a test take #5077 at 80'. Unofficial feed: could change. Old
   local match posts (Wrexham v Boro) hold API-Football ids and won't sync.
+  **Gather (added same day):** `wp nop-indieweb match gather <id>` (dry
+  run; `--apply`, `--any` for notes without #UTB) makes takes of notes posted
+  from an hour before kick-off to 150 min after that aren't takes yet: for
+  notes posted before the match post existed (today's Preston game on live:
+  after the release, `match start --date=2026-12-12` then `match gather`).
+  Only stamps meta, never posts out. Tested locally (#5078 became a 36' take).
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.
