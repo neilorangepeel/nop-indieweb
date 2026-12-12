@@ -1,4 +1,4 @@
-/* Structure only: a pitch drawn in the ink (currentColor), so it follows whatever ground the theme puts it on. Halfway
+/* Structure only: a pitch drawn in hairlines of the ink (currentColor), so it follows whatever ground the theme puts it on. Halfway
    line between the two sides, a centre circle, a box at each end; each formation line a row of players spread evenly
    across, each player a shirt number over a surname, goals (a ball) and cards before the name. Card colours are tokens (blocks-shared.css,
    --nop-card-yellow / --nop-card-red) a theme can set. */
@@ -9,8 +9,7 @@
 
 .nop-match-lineup__pitch {
 	position: relative;
-	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
-	background: color-mix(in srgb, currentColor 5%, transparent);
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
 /* The centre circle, on the halfway line (the home side's bottom edge). */
@@ -22,7 +21,7 @@
 	width: 6em;
 	aspect-ratio: 1;
 	translate: -50% -50%;
-	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	border-radius: 50%;
 	pointer-events: none;
 }
@@ -35,7 +34,7 @@
 /* Clear of the centre circle at halfway, so the forwards don't sit on it. */
 .nop-match-lineup__team.is-home {
 	padding-block-end: 3.5em;
-	border-block-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	border-block-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
 .nop-match-lineup__team.is-away {
@@ -54,7 +53,7 @@
 	position: absolute;
 	inset-block: 0;
 	inset-inline: 30%;
-	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	pointer-events: none;
 }
 
@@ -171,8 +170,15 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* Who came on, each side under its own half. */
 .nop-match-lineup__bench {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	margin-block-start: var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__subs.is-away {
+	grid-column: 2;
 }
 
 .nop-match-lineup__subs {
@@ -201,7 +207,7 @@
 		padding-block-end: var(--wp--preset--spacing--20, 0.5rem);
 		padding-inline-end: 3.5em;
 		border-block-end: 0;
-		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	}
 
 	.nop-match-lineup__team.is-away {
@@ -246,7 +252,7 @@
 	.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child::before {
 		inset-block: 28%;
 		inset-inline: 0;
-		border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+		border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	}
 
 	.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child::before {

@@ -96,10 +96,11 @@ foreach ( [ 'home', 'away' ] as $nop_side ) {
 	if ( $nop_on ) {
 		// A sub who then scored or was booked carries the icons here, the one place they appear.
 		$nop_subs .= sprintf(
-			'<p class="nop-match-lineup__subs"><strong>%1$s</strong> %2$s</p>',
+			'<p class="nop-match-lineup__subs is-%3$s"><strong>%1$s</strong> %2$s</p>',
 			/* translators: %s: the side's code, e.g. BORO */
 			esc_html( sprintf( __( '%s on:', 'nop-indieweb' ), $nop_code ) ),
-			implode( ', ', array_map( fn( $name, $min ) => '<span class="nop-match-lineup__sub">' . $nop_icons( (string) $name ) . esc_html( Match_Lineup::surname( (string) $name ) . ' ' . $min . '′' ) . '</span>', array_keys( $nop_on ), $nop_on ) )
+			implode( ', ', array_map( fn( $name, $min ) => '<span class="nop-match-lineup__sub">' . $nop_icons( (string) $name ) . esc_html( Match_Lineup::surname( (string) $name ) . ' ' . $min . '′' ) . '</span>', array_keys( $nop_on ), $nop_on ) ),
+			esc_attr( $nop_side )
 		);
 	}
 }
