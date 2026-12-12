@@ -157,7 +157,7 @@ a.nop-match-timeline__minute:focus-visible {
 	   one-line row is tall (a line and the row's padding), so the column reads as a run of squares. */
 	.nop-match-timeline__minute {
 		box-sizing: border-box;
-		min-inline-size: calc(1lh + var(--wp--preset--spacing--40, 1.5rem));
+		min-inline-size: calc(1lh + var(--wp--preset--spacing--30, 1rem));
 		padding-inline: 0 calc(var(--wp--preset--spacing--40, 1.5rem) / 2);
 	}
 
