@@ -3,20 +3,26 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## WordPress 7.2 work (9 Dec 2026, not pushed)
+## WordPress 7.2 work (9 Dec 2026, on dev)
 
-- **RESUME HERE:** committed on `develop` locally, **not pushed** (pushing
-  deploys to dev). Pairs with Orange Peel `main` of the same day. Local site on
+- **RESUME HERE:** on `develop` and on dev (checked 12 Dec). Pairs with Orange Peel `main` of the same day. Local site on
   WP 7.2. Compatibility: no 7.2 deprecations used; PHPStan clean, PHPUnit 86 OK.
 - **Shuffle link** (`Wall_Filters::mark()`, class `nop-wall-shuffle`): href is
   the current view plus `random` (core 7.2 redirects to one of its posts);
   removed before 7.2, if random redirects are off, or on a core search.
+  Seen on dev 12 Dec: `/logbook/?random` redirects to one post. No JS errors.
 - **Busy wall:** `state.wallBusy` (browse.js) reads core/router's
   `state.navigating` and `state.initiator` (7.2); the wall's own navigations
   name themselves `nop-indieweb/wall`, entries `nop-indieweb/entry`, so
   opening an entry never dims the wall. Bound as `aria-busy` on the wall's
   <main>; overlay.css fades the posts after 200 ms. Before 7.2: never busy.
-  **Not yet seen in a browser.**
+  **Seen on dev 12 Dec (headless Chromium, slowed network):** a filter
+  pill sets aria-busy and fades the posts to 0.45, then back; opening an
+  entry never sets it. Pagination sets aria-busy too, but the fade never
+  shows: `withTransition()` starts the view transition before the fetch,
+  so the old page stays frozen on screen for the whole wait. **Open:**
+  fetch first, then transition (e.g. core/router `prefetch` before
+  `withTransition`), or accept it for pagination.
 - **Ability `nop-indieweb/draft-entry`** (`includes/class-abilities.php`):
   Micropub properties (content, name, bookmark-of, like-of, in-reply-to,
   repost-of, category) through the same services as the phone; always a
