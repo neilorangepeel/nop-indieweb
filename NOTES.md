@@ -3,9 +3,24 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## Subject merge on dev (12 Dec 2026)
+
+- **RESUME HERE:** `bin/merge-subjects.php apply` run on dev, then
+  `hashtags-to-tags.php apply` (289 posts gained 387 subject links), transients
+  cleared, SG cache purged. Dev's tags: 1,580 → 60 (18 subjects, 23 places,
+  19 unsorted). Re-run finds nothing. Backup of dev's term tables before it:
+  server `~/backups/dev-terms-before-subject-merge-20261212.sql` (prefix fxb_28_).
+  Logbook filter bar on dev now shows the subjects.
+- **Waiting on Neil:** where the 19 unsorted go (clayton, gif, Halloween,
+  HolyJubilE3, hprodeo, KyrgiosTsitsipas, lobo, Narable, Nature, NewYearsEve,
+  picasso, retro, SINNEAD, Social Media, themac, THESLIDER, trex, Vault Artist
+  Studios, Video).
+- **Next:** hide replies/reposts by default, then the From and Year filters
+  (STRUCTURE.md steps 4–6). Live merge waits for From.
+
 ## WordPress 7.2 work (9 Dec 2026, on dev)
 
-- **RESUME HERE:** on `develop` and on dev (checked 12 Dec). Pairs with Orange Peel `main` of the same day. Local site on
+- On `develop` and on dev (checked 12 Dec). Pairs with Orange Peel `main` of the same day. Local site on
   WP 7.2. Compatibility: no 7.2 deprecations used; PHPStan clean, PHPUnit 86 OK.
 - **Shuffle link** (`Wall_Filters::mark()`, class `nop-wall-shuffle`): href is
   the current view plus `random` (core 7.2 redirects to one of its posts);
