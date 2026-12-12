@@ -141,8 +141,10 @@ a.nop-match-timeline__minute:focus-visible {
 		display: contents;
 	}
 
+	/* A take sits in the words' column, a little in from its lines on each side, so the quote reads as set apart. */
 	.nop-match-timeline__body {
 		grid-column: 3;
+		padding-inline: var(--wp--preset--spacing--20, 0.5rem);
 	}
 
 	/* The full-time line has no author: it runs across both columns. */
