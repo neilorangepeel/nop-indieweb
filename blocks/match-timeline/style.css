@@ -50,10 +50,41 @@ a.nop-match-timeline__minute:focus-visible {
 	margin-bottom: 0;
 }
 
-/* Every event leads with a bold label ("Goal! 0–1", "Yellow card"); the full-time take is bold: the site's own word. */
+/* Every event leads with a bold label (a ball and "0–1", a card, "Subs"); the full-time take is bold: the site's own word. */
 .nop-match-timeline__label,
 .nop-match-timeline__take.is-automated .nop-match-timeline__text {
 	font-weight: 700;
+}
+
+/* The label column's shorthand: the match ball before a goal's score, the card itself for a booking or a sending-off.
+   Card colours are tokens (blocks-shared.css) a theme can set. */
+.nop-match-timeline__ball {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	margin-inline-end: 0.15em;
+	vertical-align: -0.15em; /* The icons sit on the text's line; words in the shorthand ("Subs") stay on the baseline. */
+}
+
+.nop-match-timeline__card {
+	display: inline-block;
+	vertical-align: -0.1em;
+	width: 0.65em;
+	height: 0.9em;
+	border: var(--wp--custom--line, 1px) solid currentColor;
+	border-radius: 0.1em;
+}
+
+.nop-match-timeline__card + .nop-match-timeline__card {
+	margin-inline-start: 0.15em;
+}
+
+.nop-match-timeline__card.is-yellow {
+	background: var(--nop-card-yellow);
+}
+
+.nop-match-timeline__card.is-red {
+	background: var(--nop-card-red);
 }
 
 /* A take reads like a quote: what was said, then who said it underneath, their face and name as its citation. */

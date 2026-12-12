@@ -129,17 +129,33 @@ foreach ( $nop_merged as $nop_event ) {
 	if ( '' === $nop_label ) {
 		continue;
 	}
+	// What the label column shows: the shorthand (a ball and the score, the card itself, "Subs"); the full label above
+	// is what a screen reader hears.
+	$nop_ball  = '<svg class="nop-match-timeline__ball" viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="' . esc_attr( \NOP\IndieWeb\Kind\Kind_Icons::path( 'match' ) ) . '"/></svg>';
+	$nop_card  = static fn( string $colour ): string => '<span class="nop-match-timeline__card is-' . $colour . '"></span>';
+	$nop_short = match ( $nop_event['type'] ?? '' ) {
+		'goal'           => $nop_ball,
+		'penalty'        => $nop_ball . ' ' . esc_html_x( 'pen', 'a goal from a penalty, shorthand', 'nop-indieweb' ),
+		'own-goal'       => $nop_ball . ' ' . esc_html_x( 'og', 'own goal, shorthand', 'nop-indieweb' ),
+		'missed-penalty' => esc_html_x( 'Pen missed', 'shorthand', 'nop-indieweb' ),
+		'yellow'         => $nop_card( 'yellow' ),
+		'second-yellow'  => $nop_card( 'yellow' ) . $nop_card( 'red' ),
+		'red'            => $nop_card( 'red' ),
+		'sub'            => esc_html( _nx( 'Sub', 'Subs', count( $nop_event['subs'] ), 'substitution, shorthand', 'nop-indieweb' ) ),
+		default          => esc_html( $nop_label ),
+	};
 	$nop_minute = (string) ( $nop_event['minute'] ?? '' );
 	$nop_rows[] = [
 		'key'  => Match_Events::sort_key( $nop_minute ),
 		'html' => sprintf(
-			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label">%3$s%5$s</strong> <span class="nop-match-timeline__detail">%4$s</span></p></li>',
+			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label"><span class="nop-match-timeline__short" aria-hidden="true">%6$s</span><span class="screen-reader-text">%3$s</span>%5$s</strong> <span class="nop-match-timeline__detail">%4$s</span></p></li>',
 			esc_attr( (string) $nop_event['type'] ),
 			esc_html( $nop_minute_label( $nop_minute ) ),
 			esc_html( $nop_label ),
 			esc_html( $nop_text ),
 			// A goal's label carries the running score ("Goal! 0–1"), so reading down the labels tells the match.
-			Match_Events::is_goal( $nop_event ) && '' !== $nop_score ? ' <span class="nop-match-timeline__score">' . esc_html( $nop_score ) . '</span>' : ''
+			Match_Events::is_goal( $nop_event ) && '' !== $nop_score ? ' <span class="nop-match-timeline__score">' . esc_html( $nop_score ) . '</span>' : '',
+			$nop_short // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
 		),
 	];
 }
