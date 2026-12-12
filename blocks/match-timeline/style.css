@@ -153,9 +153,12 @@ a.nop-match-timeline__minute:focus-visible {
 		padding-inline: calc(var(--wp--preset--spacing--40, 1.5rem) / 2 + var(--wp--preset--spacing--20, 0.5rem));
 	}
 
-	/* The table's outer edge: the minutes sit flush with the scoreboard and pitch above. */
+	/* The table's outer edge: the minutes sit flush with the scoreboard and pitch above, each in a cell about as wide as a
+	   one-line row is tall (a line and the row's padding), so the column reads as a run of squares. */
 	.nop-match-timeline__minute {
-		padding-inline-start: 0;
+		box-sizing: border-box;
+		min-inline-size: calc(1lh + var(--wp--preset--spacing--40, 1.5rem));
+		padding-inline: 0 calc(var(--wp--preset--spacing--40, 1.5rem) / 2);
 	}
 
 	/* The full-time line has no author: it runs across both columns. */
