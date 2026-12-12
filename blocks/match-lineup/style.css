@@ -29,30 +29,40 @@
 
 .nop-match-lineup__team {
 	position: relative;
-	padding: var(--wp--preset--spacing--20, 0.5rem) var(--wp--preset--spacing--20, 0.5rem);
+	padding-inline: var(--wp--preset--spacing--20, 0.5rem);
 }
 
+/* Clear of the centre circle at halfway, so the forwards don't sit on it. */
 .nop-match-lineup__team.is-home {
+	padding-block-end: 3.5em;
 	border-block-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
 }
 
-/* The box in front of each goal. */
-.nop-match-lineup__team::before {
+.nop-match-lineup__team.is-away {
+	padding-block-start: 3.5em;
+}
+
+/* The box in front of each goal, drawn round the keeper's line so it always holds the keeper. */
+.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child,
+.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child {
+	position: relative;
+}
+
+.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child::before,
+.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child::before {
 	content: "";
 	position: absolute;
+	inset-block: 0;
 	inset-inline: 30%;
-	height: 3.5em;
 	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
 	pointer-events: none;
 }
 
-.nop-match-lineup__team.is-home::before {
-	inset-block-start: 0;
+.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child::before {
 	border-block-start: 0;
 }
 
-.nop-match-lineup__team.is-away::before {
-	inset-block-end: 0;
+.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child::before {
 	border-block-end: 0;
 }
 
@@ -179,9 +189,10 @@
 
 /* With room for ten columns of names, the pitch turns on its side, as a TV graphic draws it: the home side on the left
    attacking right, the away side on the right attacking left, each formation line a column. The markup is in the
-   vertical order (render.php); column-reverse turns each line so both sides keep their right flank at the reader's
-   side it really is on (the home side's right at the bottom, the away side's at the top). */
-@container (min-width: 36rem) {
+   vertical order (render.php); column-reverse turns each line so both sides keep their right flank on the side it
+   really is (the home side's right at the bottom, the away side's at the top). Each player box is only the shirt and
+   name, with the marks hanging below it, so every column spreads its shirts the same way and they line up. */
+@container (min-width: 44rem) {
 	.nop-match-lineup__pitch {
 		display: flex;
 	}
@@ -191,18 +202,25 @@
 		flex-direction: column;
 		flex: 1 1 0;
 		min-width: 0;
-		padding-block-start: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em); /* Room for the label. */
+		padding: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em) 0 var(--wp--preset--spacing--20, 0.5rem);
 	}
 
 	.nop-match-lineup__team.is-home {
+		padding-block-end: var(--wp--preset--spacing--20, 0.5rem);
+		padding-inline-end: 3.5em;
 		border-block-end: 0;
 		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
 	}
 
-	/* Each side's lines fill its half; each line a full-height column, its players spread evenly down it. */
+	.nop-match-lineup__team.is-away {
+		padding-block-start: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em);
+		padding-inline-start: 3.5em;
+	}
+
 	.nop-match-lineup__lines {
 		display: flex;
 		flex: 1;
+		min-block-size: 24em;
 	}
 
 	.nop-match-lineup__line {
@@ -216,30 +234,34 @@
 		flex: 1;
 		flex-direction: column-reverse;
 		justify-content: space-evenly;
-		padding-block: 0;
-		gap: var(--wp--preset--spacing--20, 0.5rem);
+		padding-block: 1em;
 	}
 
-	/* A player keeps its own height here (in the vertical pitch it shares the line's width). */
 	.nop-match-lineup__player {
 		flex: none;
+		block-size: 3.3em;
 	}
 
-	.nop-match-lineup__team::before {
-		inset-block: 30%;
-		inset-inline: auto;
-		width: 3.5em;
-		height: auto;
+	.nop-match-lineup__player > * {
+		flex-shrink: 0;
+	}
+
+	.nop-match-lineup__name {
+		overflow-wrap: normal;
+	}
+
+	.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child::before,
+	.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child::before {
+		inset-block: 28%;
+		inset-inline: 0;
 		border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
 	}
 
-	.nop-match-lineup__team.is-home::before {
-		inset-inline-start: 0;
+	.nop-match-lineup__team.is-home .nop-match-lineup__line:first-child::before {
 		border-inline-start: 0;
 	}
 
-	.nop-match-lineup__team.is-away::before {
-		inset-inline-end: 0;
+	.nop-match-lineup__team.is-away .nop-match-lineup__line:last-child::before {
 		border-inline-end: 0;
 	}
 
