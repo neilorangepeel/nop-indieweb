@@ -13,7 +13,7 @@
 	grid-template-columns: 3.5em minmax(0, 1fr);
 	align-items: baseline; /* The minute sits on the first line of what it stamps. */
 	column-gap: var(--wp--preset--spacing--20, 0.5rem);
-	padding-block: var(--wp--preset--spacing--20, 0.5rem);
+	padding-block: var(--wp--preset--spacing--30, 1rem);
 	border-top: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
