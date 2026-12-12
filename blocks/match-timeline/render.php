@@ -56,7 +56,7 @@ foreach ( Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 	$nop_rows[] = [
 		'key'  => Match_Events::sort_key( $nop_minute ) + 0.001,
 		'html' => sprintf(
-			'<li class="nop-match-timeline__take h-entry%6$s" id="take-%1$d"><a class="nop-match-timeline__minute u-url" href="%2$s"><time class="dt-published" datetime="%3$s">%4$s</time></a><div class="nop-match-timeline__body">%7$s<div class="nop-match-timeline__text e-content">%5$s</div></div></li>',
+			'<li class="nop-match-timeline__take h-entry%6$s" id="take-%1$d"><a class="nop-match-timeline__minute u-url" href="%2$s"><time class="dt-published" datetime="%3$s">%4$s</time></a><div class="nop-match-timeline__body"><div class="nop-match-timeline__text e-content">%5$s</div>%7$s</div></li>',
 			$nop_take,
 			esc_url( (string) get_permalink( $nop_take ) ),
 			esc_attr( (string) get_post_time( 'c', true, $nop_take ) ),
