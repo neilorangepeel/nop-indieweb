@@ -153,6 +153,11 @@ a.nop-match-timeline__minute:focus-visible {
 		padding-inline: calc(var(--wp--preset--spacing--40, 1.5rem) / 2 + var(--wp--preset--spacing--20, 0.5rem));
 	}
 
+	/* The table's outer edge: the minutes sit flush with the scoreboard and pitch above. */
+	.nop-match-timeline__minute {
+		padding-inline-start: 0;
+	}
+
 	/* The full-time line has no author: it runs across both columns. */
 	.nop-match-timeline__take.is-automated .nop-match-timeline__body {
 		grid-column: 2 / -1;
