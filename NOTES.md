@@ -61,6 +61,9 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   MatchLineupTest.php. **Open:** add `PLACES` rows as new formations show up
   (4-4-2, 4-3-3, 3-5-2…; the fallback works but may order a line oddly);
   line-ups appear on ESPN about an hour before kick-off.
+  **Horizontal pitch (same day):** a container query (pitch ≥ 36rem wide)
+  turns it on its side: home on the left attacking right, away on the right
+  attacking left, each line a column. Narrower (phones) it stays vertical.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.

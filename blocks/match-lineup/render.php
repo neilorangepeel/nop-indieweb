@@ -1,7 +1,8 @@
 <?php
 /**
- * Match Line-ups: both sides on one pitch, as a programme draws it. The home side at the top, its goalkeeper on the top
- * line, attacking down; the away side from the bottom, attacking up; each side laid out by its formation
+ * Match Line-ups: both sides on one pitch, as a programme draws it. Narrow: the home side at the top, its goalkeeper on
+ * the top line, attacking down; the away side from the bottom, attacking up. With room (style.css, a container query)
+ * the pitch turns on its side: home on the left attacking right, away on the right attacking left. Either way each side laid out by its formation
  * (Match_Lineup::lines). Every player is a shirt number and surname, marked as the match goes on: a ball per goal, a
  * card, the minute they went off. Under the pitch, who came on. Nothing until ESPN has the line-ups.
  *

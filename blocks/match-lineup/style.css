@@ -4,6 +4,7 @@
    --nop-card-yellow / --nop-card-red) a theme can set. */
 .nop-match-lineup {
 	margin: 0;
+	container-type: inline-size;
 }
 
 .nop-match-lineup__pitch {
@@ -174,4 +175,79 @@
 	display: inline-flex;
 	margin-inline-start: 0.3em;
 	vertical-align: middle;
+}
+
+/* With room for ten columns of names, the pitch turns on its side, as a TV graphic draws it: the home side on the left
+   attacking right, the away side on the right attacking left, each formation line a column. The markup is in the
+   vertical order (render.php); column-reverse turns each line so both sides keep their right flank at the reader's
+   side it really is on (the home side's right at the bottom, the away side's at the top). */
+@container (min-width: 36rem) {
+	.nop-match-lineup__pitch {
+		display: flex;
+	}
+
+	.nop-match-lineup__team {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0;
+		min-width: 0;
+		padding-block-start: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em); /* Room for the label. */
+	}
+
+	.nop-match-lineup__team.is-home {
+		border-block-end: 0;
+		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	}
+
+	/* Each side's lines fill its half; each line a full-height column, its players spread evenly down it. */
+	.nop-match-lineup__lines {
+		display: flex;
+		flex: 1;
+	}
+
+	.nop-match-lineup__line {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.nop-match-lineup__line > ul {
+		flex: 1;
+		flex-direction: column-reverse;
+		justify-content: space-evenly;
+		padding-block: 0;
+		gap: var(--wp--preset--spacing--20, 0.5rem);
+	}
+
+	/* A player keeps its own height here (in the vertical pitch it shares the line's width). */
+	.nop-match-lineup__player {
+		flex: none;
+	}
+
+	.nop-match-lineup__team::before {
+		inset-block: 30%;
+		inset-inline: auto;
+		width: 3.5em;
+		height: auto;
+		border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	}
+
+	.nop-match-lineup__team.is-home::before {
+		inset-inline-start: 0;
+		border-inline-start: 0;
+	}
+
+	.nop-match-lineup__team.is-away::before {
+		inset-inline-end: 0;
+		border-inline-end: 0;
+	}
+
+	.nop-match-lineup__team .nop-match-lineup__label {
+		inset-block: var(--wp--preset--spacing--20, 0.5rem) auto;
+	}
+
+	.nop-match-lineup__team.is-away .nop-match-lineup__label {
+		inset-inline: auto var(--wp--preset--spacing--20, 0.5rem);
+	}
 }
