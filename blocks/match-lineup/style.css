@@ -206,18 +206,18 @@
 		flex-direction: column;
 		flex: 1 1 0;
 		min-width: 0;
-		padding: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em) 0 var(--wp--preset--spacing--20, 0.5rem);
+		padding: 0; /* The label sits over the keeper's column, which holds the middle: no room kept for it. */
 	}
 
 	.nop-match-lineup__team.is-home {
-		padding-block-end: var(--wp--preset--spacing--20, 0.5rem);
+		padding-block-end: 0;
 		padding-inline-end: 2em; /* Just clear of the centre circle. */
 		border-block-end: 0;
 		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	}
 
 	.nop-match-lineup__team.is-away {
-		padding-block-start: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em);
+		padding-block-start: 0;
 		padding-inline-start: 2em;
 	}
 
@@ -237,7 +237,7 @@
 	.nop-match-lineup__line > ul {
 		flex: 1;
 		flex-direction: column-reverse;
-		justify-content: space-evenly;
+		justify-content: space-around; /* Out towards the touchlines. */
 		padding-block: 1em;
 	}
 
