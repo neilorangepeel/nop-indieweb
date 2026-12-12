@@ -5,6 +5,7 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
+	container-type: inline-size;
 }
 
 .nop-match-timeline__take,
@@ -74,4 +75,40 @@ a.nop-match-timeline__minute:focus-visible {
 	height: 1.5em;
 	border-radius: 50%;
 	object-fit: cover;
+}
+
+/* With room, a third column, as a spreadsheet: minute | what happened (the event's label, or who's talking) | the rest.
+   The wrappers step aside (display: contents) so the label and the author become cells of the row's grid. */
+@container (min-width: 36rem) {
+	.nop-match-timeline__take,
+	.nop-match-timeline__event {
+		grid-template-columns: 3.5em 10em minmax(0, 1fr);
+	}
+
+	.nop-match-timeline__event > .nop-match-timeline__text,
+	.nop-match-timeline__body {
+		display: contents;
+	}
+
+	.nop-match-timeline__label {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.3em;
+	}
+
+	.nop-match-timeline__author + .nop-match-timeline__text,
+	.nop-match-timeline__author + .nop-match-timeline__text > :first-child {
+		display: block;
+	}
+
+	/* The avatar would set the cell's baseline and lift the name above the line; at the top of the row, the name
+	   (centred on a line's height) sits level with the minute and the words. */
+	.nop-match-timeline__author {
+		align-self: start;
+	}
+
+	/* The full-time line has no author: it runs across both columns. */
+	.nop-match-timeline__body > .nop-match-timeline__text:first-child {
+		grid-column: 2 / -1;
+	}
 }
