@@ -6,6 +6,14 @@
 	margin: 0;
 	padding: 0;
 	container-type: inline-size;
+	/* Shared columns for the wide rows (subgrid, below): the minute and the label as wide as their widest, the words
+	   the rest. Narrow rows span all three and keep their own two columns, so these stay out of the way. */
+	display: grid;
+	grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
+.nop-match-timeline > li {
+	grid-column: 1 / -1;
 }
 
 .nop-match-timeline__take,
@@ -78,11 +86,13 @@ a.nop-match-timeline__minute:focus-visible {
 }
 
 /* With room, a third column, as a spreadsheet: minute | what happened (the event's label, or who's talking) | the rest.
+   Every row shares the list's columns (subgrid), so each column is as wide as its widest cell and the gaps are even.
    The wrappers step aside (display: contents) so the label and the author become cells of the row's grid. */
 @container (min-width: 36rem) {
 	.nop-match-timeline__take,
 	.nop-match-timeline__event {
-		grid-template-columns: 3.5em 10em minmax(0, 1fr);
+		grid-template-columns: subgrid;
+		column-gap: var(--wp--preset--spacing--40, 2rem);
 	}
 
 	.nop-match-timeline__event > .nop-match-timeline__text,
@@ -92,8 +102,8 @@ a.nop-match-timeline__minute:focus-visible {
 
 	.nop-match-timeline__label {
 		display: flex;
-		flex-wrap: wrap;
 		column-gap: 0.3em;
+		white-space: nowrap;
 	}
 
 	.nop-match-timeline__author + .nop-match-timeline__text,
