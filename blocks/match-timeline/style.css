@@ -134,20 +134,22 @@ a.nop-match-timeline__minute:focus-visible {
 	.nop-match-timeline__take,
 	.nop-match-timeline__event {
 		grid-template-columns: subgrid;
-		column-gap: var(--wp--preset--spacing--40, 2rem);
+		column-gap: 0; /* The cells' own padding is the space either side of each gridline. */
 	}
 
 	.nop-match-timeline__event > .nop-match-timeline__text {
 		display: contents;
 	}
 
-	/* The words' column sits a little in from its lines on each side, events and takes alike. */
 	.nop-match-timeline__body {
 		grid-column: 3;
 	}
 
+	/* Every cell the same inset from its lines, as a spreadsheet pads its cells. */
+	.nop-match-timeline__minute,
+	.nop-match-timeline__label,
 	.nop-match-timeline__detail,
-	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body {
+	.nop-match-timeline__body {
 		padding-inline: var(--wp--preset--spacing--20, 0.5rem);
 	}
 
@@ -180,12 +182,12 @@ a.nop-match-timeline__minute:focus-visible {
 	}
 
 	.nop-match-timeline__minute::after {
-		inset-inline-start: calc(100% + var(--wp--preset--spacing--40, 2rem) / 2);
+		inset-inline-start: 100%;
 	}
 
 	.nop-match-timeline__detail::before,
 	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
-		inset-inline-end: calc(100% + var(--wp--preset--spacing--40, 2rem) / 2);
+		inset-inline-end: 100%;
 	}
 
 	/* Each label centred across its column, as a spreadsheet centres a short code. */
