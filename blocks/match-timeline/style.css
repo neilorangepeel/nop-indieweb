@@ -35,6 +35,33 @@
 	text-decoration: underline;
 }
 
+/* A take's byline: the author's face and name above what they said. */
+.nop-match-timeline__body {
+	min-width: 0;
+}
+
+.nop-match-timeline__author {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	margin-bottom: 0.35em;
+	color: inherit;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.nop-match-timeline__author:hover .p-name,
+.nop-match-timeline__author:focus-visible .p-name {
+	text-decoration: underline;
+}
+
+.nop-match-timeline__author img {
+	width: 1.75em;
+	height: 1.75em;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
 .nop-match-timeline__text {
 	min-width: 0;
 	overflow-wrap: anywhere;

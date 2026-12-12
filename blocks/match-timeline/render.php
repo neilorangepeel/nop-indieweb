@@ -45,16 +45,25 @@ foreach ( Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 		/* translators: %s: the result, e.g. Wrexham 1–2 Middlesbrough */
 		? '<p>' . esc_html( sprintf( __( 'Full time: %s.', 'nop-indieweb' ), (string) $nop_result ) ) . '</p>'
 		: apply_filters( 'the_content', \NOP\IndieWeb\Football\Match_Clock::strip_typed_lead( (string) get_post_field( 'post_content', $nop_take ) ) );
+	// Who said it: the author's face and name, an h-card, on every take but the automated full-time one.
+	$nop_author = (int) get_post_field( 'post_author', $nop_take );
+	$nop_byline = $nop_take === $nop_ft_take ? '' : sprintf(
+		'<a class="nop-match-timeline__author p-author h-card" href="%1$s">%2$s<span class="p-name">%3$s</span></a>',
+		esc_url( get_author_posts_url( $nop_author ) ),
+		get_avatar( $nop_author, 48, '', '', [ 'class' => 'u-photo', 'extra_attr' => 'aria-hidden="true"' ] ),
+		esc_html( get_the_author_meta( 'display_name', $nop_author ) )
+	);
 	$nop_rows[] = [
 		'key'  => Match_Events::sort_key( $nop_minute ) + 0.001,
 		'html' => sprintf(
-			'<li class="nop-match-timeline__take h-entry%6$s" id="take-%1$d"><a class="nop-match-timeline__minute u-url" href="%2$s"><time class="dt-published" datetime="%3$s">%4$s</time></a><div class="nop-match-timeline__text e-content">%5$s</div></li>',
+			'<li class="nop-match-timeline__take h-entry%6$s" id="take-%1$d"><a class="nop-match-timeline__minute u-url" href="%2$s"><time class="dt-published" datetime="%3$s">%4$s</time></a><div class="nop-match-timeline__body">%7$s<div class="nop-match-timeline__text e-content">%5$s</div></div></li>',
 			$nop_take,
 			esc_url( (string) get_permalink( $nop_take ) ),
 			esc_attr( (string) get_post_time( 'c', true, $nop_take ) ),
 			esc_html( $nop_minute_label( $nop_minute ) ),
 			$nop_body, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the post's own rendered content, or escaped above.
-			$nop_take === $nop_ft_take ? ' is-automated' : ''
+			$nop_take === $nop_ft_take ? ' is-automated' : '',
+			$nop_byline // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above; get_avatar() escapes its own.
 		),
 	];
 }
