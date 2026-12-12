@@ -44,10 +44,11 @@ $pill = static function ( string $text, int $n, string $href, bool $on, string $
 /* translators: 1: a year, month or day, 2: number of entries */
 $aria = static fn( string $name, int $n ): string => sprintf( _n( '%1$s, %2$s entry', '%1$s, %2$s entries', $n, 'nop-indieweb' ), $name, number_format_i18n( $n ) );
 
-// On this day: today (or the day chosen), counted among the other filters.
+// On this day: today (or the day chosen), counted among the other filters. A day has its own month, so choosing it
+// keeps a chosen year but lets go of a chosen month.
 $the_day = '' !== $day ? $day : wp_date( 'm-d' );
-$day_n   = Filters::count( $kinds, $tags, $words, $when, $the_day );
-$items   = $pill( __( 'On this day', 'nop-indieweb' ), $day_n, Filters::url( [ Filters::DAY => '' !== $day ? '' : $the_day ] ), '' !== $day, $aria( Filters::day_label( $the_day ), $day_n ) );
+$day_n   = Filters::count( $kinds, $tags, $words, $year, $the_day );
+$items   = $pill( __( 'On this day', 'nop-indieweb' ), $day_n, Filters::url( [ Filters::DAY => '' !== $day ? '' : $the_day, Filters::WHEN => $year ] ), '' !== $day, $aria( Filters::day_label( $the_day ), $day_n ) );
 
 if ( '' !== $year ) {
 	// A year chosen: the year itself (choosing it again clears it), then its months.

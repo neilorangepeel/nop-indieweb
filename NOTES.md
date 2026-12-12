@@ -3,7 +3,7 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## Years filter + On this day (12 Dec 2026, local only)
+## Years filter + On this day (12 Dec 2026, on dev)
 
 - **RESUME HERE:** new block `nop-indieweb/years` (blocks/years): On this
   day, then every year newest first, each a pill with its count among the
@@ -16,7 +16,7 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   the date; `periods()` counts by year or month (SUBSTRING: SQLite and
   MySQL). browse.js swaps the wall in place. Checked locally (desktop,
   phone, months, click-through, no reload, no JS errors); PHPStan clean,
-  PHPUnit 86 OK. Not pushed.
+  PHPUnit 86 OK. On dev 12 Dec, checked there on the full archive.
 - **Next (filter plan, Orange Peel STRUCTURE.md):** split Tags into About and
   Where, hide replies/reposts by default, From row; then the sentence summary
   and entries linking back into the filters.
