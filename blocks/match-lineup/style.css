@@ -1,6 +1,6 @@
 /* Structure only: a pitch drawn in the ink (currentColor), so it follows whatever ground the theme puts it on. Halfway
    line between the two sides, a centre circle, a box at each end; each formation line a row of players spread evenly
-   across, each player a shirt number over a surname with any marks beside. Card colours are tokens (blocks-shared.css,
+   across, each player a shirt number over a surname, goals (a ball) and cards before the name. Card colours are tokens (blocks-shared.css,
    --nop-card-yellow / --nop-card-red) a theme can set. */
 .nop-match-lineup {
 	margin: 0;
@@ -129,27 +129,24 @@
 	font-size: 0.875em;
 }
 
-.nop-match-lineup__marks {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	align-items: center;
-	gap: 0.25em;
-	margin-block-start: 0.15em;
-	font-size: 0.75em;
+/* Goals and cards sit before the name, at its size; the minute a player went off sits under it. */
+.nop-match-lineup__mark {
+	display: inline-block;
+	margin-inline-end: 0.25em;
+	vertical-align: -0.1em;
 }
 
-.nop-match-lineup__mark.is-goal,
-.nop-match-lineup__mark.is-own-goal {
-	width: 0.8em;
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: currentColor;
+.nop-match-lineup__mark svg {
+	display: block;
+	width: 1em;
+	height: 1em;
 }
 
+/* An own goal: the same ball in a ring of its own. */
 .nop-match-lineup__mark.is-own-goal {
-	background: transparent;
+	padding: 0.1em;
 	border: var(--wp--custom--line, 1px) solid currentColor;
+	border-radius: 50%;
 }
 
 .nop-match-lineup__mark.is-yellow,
@@ -168,7 +165,9 @@
 	background: var(--nop-card-red);
 }
 
-.nop-match-lineup__mark.is-off {
+.nop-match-lineup__off {
+	margin-block-start: 0.1em;
+	font-size: 0.75em;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -180,18 +179,11 @@
 	margin: 0;
 }
 
-/* In the "on:" line a sub's marks follow the name, so the off-arrow of the man they replaced isn't repeated. */
-.nop-match-lineup__marks.is-inline {
-	display: inline-flex;
-	margin-inline-start: 0.3em;
-	vertical-align: middle;
-}
-
 /* With room for ten columns of names, the pitch turns on its side, as a TV graphic draws it: the home side on the left
    attacking right, the away side on the right attacking left, each formation line a column. The markup is in the
    vertical order (render.php); column-reverse turns each line so both sides keep their right flank on the side it
    really is (the home side's right at the bottom, the away side's at the top). Each player box is only the shirt and
-   name, with the marks hanging below it, so every column spreads its shirts the same way and they line up. */
+   name, with the off minute hanging below it, so every column spreads its shirts the same way and they line up. */
 @container (min-width: 44rem) {
 	.nop-match-lineup__pitch {
 		display: flex;
@@ -239,7 +231,7 @@
 
 	.nop-match-lineup__player {
 		flex: none;
-		block-size: 3.3em;
+		block-size: 3.3em; /* The shirt and name; the off minute hangs below. */
 	}
 
 	.nop-match-lineup__player > * {

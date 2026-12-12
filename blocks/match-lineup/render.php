@@ -3,8 +3,8 @@
  * Match Line-ups: both sides on one pitch, as a programme draws it. Narrow: the home side at the top, its goalkeeper on
  * the top line, attacking down; the away side from the bottom, attacking up. With room (style.css, a container query)
  * the pitch turns on its side: home on the left attacking right, away on the right attacking left. Either way each side laid out by its formation
- * (Match_Lineup::lines). Every player is a shirt number and surname, marked as the match goes on: a ball per goal, a
- * card, the minute they went off. Under the pitch, who came on. Nothing until ESPN has the line-ups.
+ * (Match_Lineup::lines). Every player is a shirt number and surname, marked as the match goes on: a ball per goal and a
+ * card before the name, the minute they went off under it. Under the pitch, who came on. Nothing until ESPN has the line-ups.
  *
  * @var array    $attributes Block attributes.
  * @var WP_Block $block      Block instance.
@@ -28,35 +28,41 @@ if ( ! $nop_match_id || 'match' !== get_post_meta( $nop_match_id, 'nop_indieweb_
 $nop_events = get_post_meta( $nop_match_id, 'nop_indieweb_match_events', true );
 $nop_marks  = Match_Lineup::marks( is_array( $nop_events ) ? $nop_events : [] );
 
-// A player's goals, card and the minute they went off, as small marks (each with words for screen readers).
-$nop_marks_html = static function ( string $name ) use ( $nop_marks ): string {
+// A ball (the ink, so it follows the theme) for a goal; an own goal is the same ball, ringed.
+$nop_ball = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8l3 2.2-1.1 3.6H6.1L5 7z" fill="currentColor"/><path d="M8 4.8V1M11 7l3.7-1.2M9.9 10.6l2.2 3M6.1 10.6l-2.2 3M5 7L1.3 5.8" stroke="currentColor" stroke-width="1.2"/></svg>';
+
+// Before a player's name: a ball per goal and their card, each with words for screen readers.
+$nop_icons = static function ( string $name ) use ( $nop_marks, $nop_ball ): string {
 	$m     = $nop_marks[ $name ] ?? [];
-	$marks = '';
+	$icons = '';
 	foreach ( $m['goals'] ?? [] as $minute ) {
 		/* translators: %s: minute, e.g. 24 */
-		$marks .= '<span class="nop-match-lineup__mark is-goal"><span class="screen-reader-text">' . esc_html( sprintf( __( 'Goal, %s′', 'nop-indieweb' ), $minute ) ) . '</span></span>';
+		$icons .= '<span class="nop-match-lineup__mark is-goal">' . $nop_ball . '<span class="screen-reader-text">' . esc_html( sprintf( __( 'Goal, %s′:', 'nop-indieweb' ), $minute ) ) . '</span></span>';
 	}
 	foreach ( $m['own_goals'] ?? [] as $minute ) {
 		/* translators: %s: minute, e.g. 24 */
-		$marks .= '<span class="nop-match-lineup__mark is-own-goal"><span class="screen-reader-text">' . esc_html( sprintf( __( 'Own goal, %s′', 'nop-indieweb' ), $minute ) ) . '</span></span>';
+		$icons .= '<span class="nop-match-lineup__mark is-own-goal">' . $nop_ball . '<span class="screen-reader-text">' . esc_html( sprintf( __( 'Own goal, %s′:', 'nop-indieweb' ), $minute ) ) . '</span></span>';
 	}
 	if ( '' !== ( $m['card'] ?? '' ) ) {
-		$marks .= '<span class="nop-match-lineup__mark is-' . esc_attr( $m['card'] ) . '"><span class="screen-reader-text">' . esc_html( 'red' === $m['card'] ? __( 'Sent off', 'nop-indieweb' ) : __( 'Booked', 'nop-indieweb' ) ) . '</span></span>';
+		$icons .= '<span class="nop-match-lineup__mark is-' . esc_attr( $m['card'] ) . '"><span class="screen-reader-text">' . esc_html( 'red' === $m['card'] ? __( 'Sent off:', 'nop-indieweb' ) : __( 'Booked:', 'nop-indieweb' ) ) . '</span></span>';
 	}
-	if ( '' !== ( $m['off'] ?? '' ) ) {
-		/* translators: %s: minute, e.g. 61 */
-		$marks .= '<span class="nop-match-lineup__mark is-off"><span aria-hidden="true">↓</span>' . esc_html( $m['off'] . '′' ) . '<span class="screen-reader-text">' . esc_html( sprintf( __( ', off on %s′', 'nop-indieweb' ), $m['off'] ) ) . '</span></span>';
-	}
-	return '' !== $marks ? '<span class="nop-match-lineup__marks">' . $marks . '</span>' : '';
+	return $icons;
 };
 
-$nop_player = static function ( array $p ) use ( $nop_marks_html ): string {
+$nop_player = static function ( array $p ) use ( $nop_marks, $nop_icons ): string {
+	$off = (string) ( $nop_marks[ $p['name'] ]['off'] ?? '' );
 	return sprintf(
-		'<li class="nop-match-lineup__player"><span class="nop-match-lineup__number">%1$s</span><span class="nop-match-lineup__name" title="%2$s">%3$s</span>%4$s</li>',
+		'<li class="nop-match-lineup__player"><span class="nop-match-lineup__number">%1$s</span><span class="nop-match-lineup__name" title="%2$s">%3$s%4$s</span>%5$s</li>',
 		esc_html( $p['jersey'] ),
 		esc_attr( $p['name'] ),
+		$nop_icons( $p['name'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		esc_html( Match_Lineup::surname( $p['name'] ) ),
-		$nop_marks_html( $p['name'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		'' === $off ? '' : sprintf(
+			'<span class="nop-match-lineup__off"><span aria-hidden="true">↓%1$s</span><span class="screen-reader-text">%2$s</span></span>',
+			esc_html( $off . '′' ),
+			/* translators: %s: minute, e.g. 61 */
+			esc_html( sprintf( __( ', off on %s′', 'nop-indieweb' ), $off ) )
+		)
 	);
 };
 
@@ -87,12 +93,12 @@ foreach ( [ 'home', 'away' ] as $nop_side ) {
 	}
 	uasort( $nop_on, fn( $a, $b ) => \NOP\IndieWeb\Football\Match_Events::sort_key( $a ) <=> \NOP\IndieWeb\Football\Match_Events::sort_key( $b ) );
 	if ( $nop_on ) {
-		// A sub who then scored or was booked carries the marks here, the one place they appear.
+		// A sub who then scored or was booked carries the icons here, the one place they appear.
 		$nop_subs .= sprintf(
 			'<p class="nop-match-lineup__subs"><strong>%1$s</strong> %2$s</p>',
 			/* translators: %s: the side's code, e.g. BORO */
 			esc_html( sprintf( __( '%s on:', 'nop-indieweb' ), $nop_code ) ),
-			implode( ', ', array_map( fn( $name, $min ) => '<span class="nop-match-lineup__sub">' . esc_html( Match_Lineup::surname( (string) $name ) . ' ' . $min . '′' ) . str_replace( '<span class="nop-match-lineup__marks">', '<span class="nop-match-lineup__marks is-inline">', $nop_marks_html( (string) $name ) ) . '</span>', array_keys( $nop_on ), $nop_on ) )
+			implode( ', ', array_map( fn( $name, $min ) => '<span class="nop-match-lineup__sub">' . $nop_icons( (string) $name ) . esc_html( Match_Lineup::surname( (string) $name ) . ' ' . $min . '′' ) . '</span>', array_keys( $nop_on ), $nop_on ) )
 		);
 	}
 }
