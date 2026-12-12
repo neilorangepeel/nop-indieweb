@@ -165,7 +165,7 @@ a.nop-match-timeline__minute:focus-visible {
 	.nop-match-timeline__minute {
 		box-sizing: border-box;
 		min-inline-size: calc(1lh + var(--wp--preset--spacing--30, 1rem));
-		padding-inline: calc(var(--wp--preset--spacing--40, 1.5rem) / 4);
+		padding-inline: calc(var(--wp--preset--spacing--40, 1.5rem) / 2 + var(--wp--preset--spacing--20, 0.5rem)); /* As every other cell. */
 		text-align: center;
 	}
 
