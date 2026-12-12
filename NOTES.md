@@ -3,9 +3,19 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## From filter (12 Dec 2026, local only)
+## API-Football key in Settings (12 Dec 2026, local only)
 
-- **RESUME HERE:** new taxonomy `nop_from` (`Kind\From_Taxonomy`): where a
+- **RESUME HERE:** the key now lives in Settings → Advanced ("API-Football
+  key", saved hidden like TMDB/Geoapify; option `football.api_football_key`),
+  read by `Match_Day::api_key()`; a `NOP_API_FOOTBALL_KEY` constant in
+  wp-config.php still wins. Health check gained API-Football (`/status`: free,
+  says requests used today). Settings app rebuilt. **Waiting on Neil:** enter
+  a (regenerated) key in local wp-admin; then test against a past Boro game
+  (does the free plan cover the 2026 season?), push, and release.
+
+## From filter (12 Dec 2026, on dev)
+
+- New taxonomy `nop_from` (`Kind\From_Taxonomy`): where a
   post was first posted, an index of its `nop_indieweb_platform` (or, where
   that is missing/`entries`, `nop_indieweb_service`: strava, letterboxd,
   health-auto-export → Apple Health); anything else is This site. Set on save
@@ -18,7 +28,7 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   PHPStan clean. Local applied (2,026 posts). Dev mix (read 12 Dec): Twitter
   11,977, Instagram 2,012, Facebook 1,801, Swarm 1,523, Strava 235, This site
   ~225, Dribbble 90, Tumblr 34, Mastodon 26, Bluesky 16, Apple Health 7,
-  Letterboxd 6, Pixelfed 3. **On dev:** push, then run the backfill there.
+  Letterboxd 6, Pixelfed 3. On dev 12 Dec, backfill applied (18,016 posts).
 
 ## Years filter + On this day (12 Dec 2026, on dev)
 

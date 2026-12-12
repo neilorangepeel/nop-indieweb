@@ -23,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * site. A take that starts with a score ("2-1") sets it when the API has none.
  * A scheduled job at full time syncs once more and posts the closing take.
  *
- * Data: API-Football (api-sports.io), key in the NOP_API_FOOTBALL_KEY constant
- * (wp-config.php). With no key nothing starts and #UTB notes stay plain notes.
+ * Data: API-Football (api-sports.io), key in Settings → Advanced (or a NOP_API_FOOTBALL_KEY constant, which wins)
+ * With no key nothing starts and #UTB notes stay plain notes.
  */
 class Match_Day {
 
@@ -346,7 +346,7 @@ class Match_Day {
 	 * @return array<mixed>|null
 	 */
 	private static function api( string $path, array $params ): ?array {
-		$key = (string) apply_filters( 'nop_indieweb_match_api_key', defined( 'NOP_API_FOOTBALL_KEY' ) ? (string) constant( 'NOP_API_FOOTBALL_KEY' ) : '' );
+		$key = self::api_key();
 		if ( '' === $key ) {
 			return null;
 		}
@@ -369,6 +369,12 @@ class Match_Day {
 			return null;
 		}
 		return is_array( $body['response'] ?? null ) ? $body['response'] : null;
+	}
+
+	/** The API-Football key: Settings → Advanced, or a NOP_API_FOOTBALL_KEY constant in wp-config.php, which wins. */
+	public static function api_key(): string {
+		$key = defined( 'NOP_API_FOOTBALL_KEY' ) ? (string) constant( 'NOP_API_FOOTBALL_KEY' ) : (string) \NOP\IndieWeb\nop_indieweb_get_option( 'football.api_football_key', '' );
+		return (string) apply_filters( 'nop_indieweb_match_api_key', $key );
 	}
 
 	private static function has_hashtag( string $content ): bool {

@@ -72,6 +72,7 @@ class Health_Check {
 			'geoapify'       => [ 'Geoapify',       fn() => $this->check_geoapify() ],
 			'foursquare'     => [ 'Foursquare',     fn() => $this->check_foursquare() ],
 			'tmdb'           => [ 'TMDB',           fn() => $this->check_tmdb() ],
+			'football'       => [ 'API-Football',   fn() => $this->check_football() ],
 		];
 	}
 
@@ -227,6 +228,34 @@ class Health_Check {
 			return [ 'status' => 'error', 'http_code' => $code, 'message' => '200 OK but configuration shape unexpected' ];
 		}
 		return [ 'status' => 'ok', 'http_code' => $code ];
+	}
+
+	/**
+	 * API-Football — /status costs nothing against the daily quota, and says whether the key works and how much of
+	 * today's quota is left. A bad key still answers 200, with an `errors` object.
+	 */
+	private function check_football(): array {
+		$key = \NOP\IndieWeb\Football\Match_Day::api_key();
+		if ( '' === $key ) {
+			return [ 'status' => 'no_key' ];
+		}
+		$res = wp_safe_remote_get( 'https://v3.football.api-sports.io/status', [ 'timeout' => 8, 'limit_response_size' => 32 * 1024, 'headers' => [ 'x-apisports-key' => $key ] ] );
+		if ( is_wp_error( $res ) ) {
+			return [ 'status' => 'error', 'message' => 'Network: ' . $res->get_error_message() ];
+		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		if ( 200 !== $code ) {
+			return [ 'status' => 'error', 'http_code' => $code, 'message' => 'HTTP ' . $code ];
+		}
+		$body = (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( ! empty( $body['errors'] ) ) {
+			return [ 'status' => 'error', 'http_code' => $code, 'message' => implode( '; ', array_map( 'strval', (array) $body['errors'] ) ) ];
+		}
+		$requests = (array) ( $body['response']['requests'] ?? [] );
+		if ( ! isset( $requests['current'], $requests['limit_day'] ) ) {
+			return [ 'status' => 'error', 'http_code' => $code, 'message' => '200 OK but status shape unexpected' ];
+		}
+		return [ 'status' => 'ok', 'http_code' => $code, 'message' => sprintf( '%d of %d requests used today', (int) $requests['current'], (int) $requests['limit_day'] ) ];
 	}
 
 	// ——— Admin notice ————————————————————————————————————————————————————————
