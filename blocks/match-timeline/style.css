@@ -1,4 +1,7 @@
-/* Structure only: each take a row, its minute in a narrow column beside the words. Type and colour come from the theme. */
+/* Structure only, as a live text reads: one column, each moment a block under a full-width rule, its minute a small tab
+   hanging from that rule, the words beneath. One type size throughout (the block's); weight sets things apart. The
+   author's takes are tinted, with their face and name leading the words like a comment. Colour is the ink
+   (currentColor), so the block follows whatever ground the theme puts it on; type comes from the theme. */
 .nop-match-timeline {
 	list-style: none;
 	margin: 0;
@@ -7,39 +10,58 @@
 
 .nop-match-timeline__take,
 .nop-match-timeline__event {
-	display: grid;
-	grid-template-columns: 4.5em minmax(0, 1fr);
-	align-items: baseline; /* The minute sits on the first line of what it stamps, whatever their sizes. */
-	gap: var(--wp--preset--spacing--30, 1rem);
-	padding-block: var(--wp--preset--spacing--30, 1rem);
-	border-top: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
+	margin-block-start: var(--wp--preset--spacing--30, 1rem);
+	padding: 0 var(--wp--preset--spacing--30, 1rem) var(--wp--preset--spacing--30, 1rem);
+	border-top: var(--wp--custom--line, 1px) solid currentColor;
 }
 
-/* No rule above the first row: whatever comes before (a list of facts, a paragraph) ends the section itself. */
-.nop-match-timeline > :first-child {
-	border-top: 0;
+.nop-match-timeline__take {
+	background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
+/* The tab: hangs from the rule at the row's left edge, so the minutes make one column down the page. */
 .nop-match-timeline__minute {
+	display: inline-block;
+	margin: 0 0 var(--wp--preset--spacing--20, 0.5rem) calc(-1 * var(--wp--preset--spacing--30, 1rem));
+	padding: 0.1em 0.6em;
+	border: var(--wp--custom--line, 1px) solid currentColor;
+	border-top: 0;
 	font-variant-numeric: tabular-nums;
 	text-decoration: none;
 	color: inherit;
 }
 
-.nop-match-timeline__score {
-	display: block;
-}
-
-.nop-match-timeline__minute:hover,
-.nop-match-timeline__minute:focus-visible {
+a.nop-match-timeline__minute:hover,
+a.nop-match-timeline__minute:focus-visible {
 	text-decoration: underline;
 }
 
-/* A take reads like a comment: the author's face and name, then what they said, on the same line. */
-.nop-match-timeline__body {
-	min-width: 0;
+.nop-match-timeline__text {
+	margin: 0;
+	overflow-wrap: anywhere;
 }
 
+.nop-match-timeline__text > :first-child {
+	margin-top: 0;
+}
+
+.nop-match-timeline__text > :last-child {
+	margin-bottom: 0;
+}
+
+/* Every event leads with a bold label ("Yellow card", "Substitutions"); a goal's ("Goal! 0–1") takes its own line,
+   as the moments that change the score. The full-time take is bold: the site's own closing word. */
+.nop-match-timeline__label,
+.nop-match-timeline__take.is-automated .nop-match-timeline__text {
+	font-weight: 700;
+}
+
+.nop-match-timeline__event:is(.is-goal, .is-penalty, .is-own-goal) .nop-match-timeline__label {
+	display: block;
+	margin-block-end: var(--wp--preset--spacing--10, 0.25rem);
+}
+
+/* A take reads like a comment: the author's face and name, then what they said, on the same line. */
 .nop-match-timeline__author + .nop-match-timeline__text,
 .nop-match-timeline__author + .nop-match-timeline__text > :first-child {
 	display: inline;
@@ -66,36 +88,4 @@
 	height: 1.5em;
 	border-radius: 50%;
 	object-fit: cover;
-}
-
-.nop-match-timeline__text {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
-.nop-match-timeline__text > :first-child {
-	margin-top: 0;
-}
-
-.nop-match-timeline__text > :last-child {
-	margin-bottom: 0;
-}
-
-/* What the site posts by itself is set apart from the takes, which are the main read: the events smaller and in a
-   softer ink, each led by a bold label ("Goal!", "Yellow card"); the full-time take bold. */
-.nop-match-timeline__event .nop-match-timeline__text {
-	font-size: 0.875em;
-}
-
-.nop-match-timeline__detail {
-	color: color-mix(in srgb, currentColor 72%, transparent);
-}
-
-.nop-match-timeline__label,
-.nop-match-timeline__take.is-automated .nop-match-timeline__text {
-	font-weight: 700;
-}
-
-.nop-match-timeline__event .nop-match-timeline__text {
-	margin: 0;
 }

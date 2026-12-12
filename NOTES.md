@@ -35,7 +35,11 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   "Yellow card") plus a softer detail span; subs a side makes in the same
   minute share a row ("Joseph for Strelec, Sarmiento for Castledine"). The
   kicker field now reads "Championship · Deepdale · Sat 12 Dec, 12:30".
-  Orange Peel's match typography commit relies on both.
+  Orange Peel's match typography commit relies on both. **Redesign (same
+  day):** the timeline's style.css is now a live-text layout (one column,
+  minute tab hanging from a full-width rule, goals "Goal! 0–1" on their own
+  line, takes tinted), one type size, all in currentColor; the goal's running
+  score moved from under the minute into its label.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.

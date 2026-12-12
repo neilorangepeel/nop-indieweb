@@ -133,13 +133,13 @@ foreach ( $nop_merged as $nop_event ) {
 	$nop_rows[] = [
 		'key'  => Match_Events::sort_key( $nop_minute ),
 		'html' => sprintf(
-			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s%5$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label">%3$s</strong> <span class="nop-match-timeline__detail">%4$s</span></p></li>',
+			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label">%3$s%5$s</strong> <span class="nop-match-timeline__detail">%4$s</span></p></li>',
 			esc_attr( (string) $nop_event['type'] ),
 			esc_html( $nop_minute_label( $nop_minute ) ),
 			esc_html( $nop_label ),
 			esc_html( $nop_text ),
-			// A goal carries the running score under its minute, so the left edge tells the match.
-			Match_Events::is_goal( $nop_event ) ? '<span class="nop-match-timeline__score">' . esc_html( $nop_score ) . '</span>' : ''
+			// A goal's label carries the running score ("Goal! 0–1"), so reading down the labels tells the match.
+			Match_Events::is_goal( $nop_event ) && '' !== $nop_score ? ' <span class="nop-match-timeline__score">' . esc_html( $nop_score ) . '</span>' : ''
 		),
 	];
 }
