@@ -350,26 +350,30 @@ class Registry {
 			] ),
 			'nop_indieweb_match_ht_score'    => array_merge( $string, [
 				'label'       => __( 'Half-time score', 'nop-indieweb' ),
-				'description' => 'Match post: the half-time score, home first, from API-Football.',
+				'description' => 'Match post: the half-time score, home first, from the goals before half-time.',
 			] ),
 			'nop_indieweb_match_venue'       => array_merge( $string, [
 				'label'       => __( 'Venue', 'nop-indieweb' ),
-				'description' => 'Match post: the ground, from API-Football.',
+				'description' => 'Match post: the ground, from ESPN.',
 			] ),
 			'nop_indieweb_match_fixture_id'  => [
 				'type'          => 'integer',
 				'single'        => true,
 				'show_in_rest'  => true,
 				'auth_callback' => fn() => current_user_can( 'edit_posts' ),
-				'label'         => __( 'API-Football fixture', 'nop-indieweb' ),
-				'description'   => 'Match post: the fixture id at API-Football, which every sync reads.',
+				'label'         => __( 'ESPN game', 'nop-indieweb' ),
+				'description'   => 'Match post: the game id at ESPN, which every sync reads (with the league).',
 			],
+			'nop_indieweb_match_league'      => array_merge( $string, [
+				'label'       => __( 'ESPN league', 'nop-indieweb' ),
+				'description' => 'Match post: ESPN\'s league slug for the game, e.g. eng.2 (Championship), which every sync reads.',
+			] ),
 			'nop_indieweb_match_events'      => [
 				'type'          => 'array',
 				'single'        => true,
 				'auth_callback' => fn() => current_user_can( 'edit_posts' ),
 				'label'         => __( 'Match events', 'nop-indieweb' ),
-				'description'   => 'Match post: goals, cards, subs and VAR from API-Football (Match_Events), in minute order.',
+				'description'   => 'Match post: goals, cards and subs from ESPN (Match_Events), in minute order.',
 				'show_in_rest'  => [
 					'schema' => [
 						'type'  => 'array',

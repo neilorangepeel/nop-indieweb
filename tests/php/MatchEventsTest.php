@@ -8,50 +8,55 @@ require_once __DIR__ . '/../../includes/football/class-match-events.php';
 
 final class MatchEventsTest extends TestCase {
 
-	/** A /fixtures/events response in API-Football's v3 shape: Wrexham (home, 1) v Middlesbrough (away, 2). */
+	/** ESPN summary keyEvents: Wrexham (home, id 1) v Middlesbrough (away, id 2), with the shape of 12 Dec 2026's feed. */
 	private function response(): array {
-		$e = fn( $min, $extra, $team, $type, $detail, $player, $assist = null ) => [
-			'time'   => [ 'elapsed' => $min, 'extra' => $extra ],
-			'team'   => [ 'id' => $team, 'name' => 1 === $team ? 'Wrexham' : 'Middlesbrough' ],
-			'player' => [ 'id' => 0, 'name' => $player ],
-			'assist' => [ 'id' => null, 'name' => $assist ],
-			'type'   => $type,
-			'detail' => $detail,
+		$e = fn( $clock, $team, $slug, $text, ...$people ) => [
+			'type'         => [ 'type' => $slug, 'text' => $text ],
+			'clock'        => [ 'displayValue' => $clock ],
+			'team'         => [ 'id' => (string) $team ],
+			'participants' => array_map( fn( $n ) => [ 'athlete' => [ 'displayName' => $n ] ], $people ),
 		];
 		return [
-			$e( 71, null, 2, 'Goal', 'Normal Goal', 'H. Hackney' ),
-			$e( 23, null, 1, 'Card', 'Yellow Card', 'J. Greaves' ),
-			$e( 33, null, 2, 'Goal', 'Normal Goal', 'T. Conway', 'H. Hackney' ),
-			$e( 45, 2, 1, 'Card', 'Second Yellow card', 'J. Greaves' ),
-			$e( 58, null, 1, 'Goal', 'Penalty', 'S. Okafor' ),
-			$e( 67, null, 2, 'Var', 'Penalty cancelled', 'T. Conway' ),
-			$e( 78, null, 2, 'subst', 'Substitution 1', 'T. Conway', 'M. Barlow' ),
-			$e( 88, null, 1, 'Goal', 'Missed Penalty', 'S. Okafor' ),
-			$e( 90, 3, 1, 'Goal', 'Own Goal', 'P. Dyer' ),
-			[ 'type' => 'Unknown' ],
+			[ 'type' => [ 'type' => 'kickoff', 'text' => 'Kickoff' ], 'clock' => [ 'displayValue' => '' ] ],
+			$e( "71'", 2, 'goal', 'Goal', 'H. Hackney' ),
+			$e( "23'", 1, 'yellow-card', 'Yellow Card', 'J. Greaves' ),
+			$e( "33'", 2, 'goal---header', 'Goal - Header', 'T. Conway', 'H. Hackney' ),
+			[ 'type' => [ 'type' => 'halftime', 'text' => 'Halftime' ], 'clock' => [ 'displayValue' => "45'+3'" ] ],
+			$e( "45'+2'", 1, 'red-card', 'Red Card - Second Yellow', 'J. Greaves' ),
+			$e( "58'", 1, 'penalty---scored', 'Penalty - Scored', 'S. Okafor' ),
+			$e( "78'", 2, 'substitution', 'Substitution', 'M. Barlow', 'T. Conway' ),
+			$e( "88'", 1, 'penalty---missed', 'Penalty - Missed', 'S. Okafor' ),
+			$e( "90'+3'", 1, 'own-goal', 'Own Goal', 'P. Dyer' ),
+			$e( "20'", 1, 'start-delay', 'Start Delay' ),
 			'junk',
 		];
 	}
 
 	public function test_normalises_and_orders_by_minute(): void {
-		$events = Match_Events::from_api( $this->response(), 1 );
-		$this->assertSame( [ '23', '33', '45+2', '58', '67', '71', '78', '88', '90+3' ], array_column( $events, 'minute' ) );
-		$this->assertSame( [ 'yellow', 'goal', 'second-yellow', 'penalty', 'var', 'goal', 'sub', 'missed-penalty', 'own-goal' ], array_column( $events, 'type' ) );
+		$events = Match_Events::from_espn( $this->response(), '1' );
+		$this->assertSame( [ '23', '33', '45+2', '58', '71', '78', '88', '90+3' ], array_column( $events, 'minute' ) );
+		$this->assertSame( [ 'yellow', 'goal', 'second-yellow', 'penalty', 'goal', 'sub', 'missed-penalty', 'own-goal' ], array_column( $events, 'type' ) );
 		$this->assertSame( 'away', $events[1]['side'] );
 		$this->assertSame( 'H. Hackney', $events[1]['assist'] );
-		$this->assertSame( 'M. Barlow', $events[6]['assist'] );
-		$this->assertSame( 'Penalty cancelled', $events[4]['detail'] );
+		// A substitution: the player going off, and the one coming on as its assist.
+		$this->assertSame( [ 'T. Conway', 'M. Barlow' ], [ $events[5]['player'], $events[5]['assist'] ] );
+		$this->assertSame( '', $events[3]['assist'] );
+		$this->assertSame( 'Goal - Header', $events[1]['detail'] );
+	}
+
+	public function test_half_time_score(): void {
+		$this->assertSame( '0–1', Match_Events::half_time( Match_Events::from_espn( $this->response(), '1' ) ) );
 	}
 
 	public function test_running_score_counts_own_goals_for_the_other_side(): void {
-		$events = Match_Events::with_score( Match_Events::from_api( $this->response(), 1 ) );
+		$events = Match_Events::with_score( Match_Events::from_espn( $this->response(), '1' ) );
 		$scores = array_values( array_filter( array_map( fn( $e ) => $e['score'] ?? null, $events ) ) );
 		$this->assertSame( [ '0–1', '1–1', '1–2', '1–3' ], $scores );
-		$this->assertArrayNotHasKey( 'score', $events[7] ); // a missed penalty is not a goal
+		$this->assertArrayNotHasKey( 'score', $events[6] ); // a missed penalty is not a goal
 	}
 
 	public function test_scorers_per_side(): void {
-		$scorers = Match_Events::scorers( Match_Events::from_api( $this->response(), 1 ) );
+		$scorers = Match_Events::scorers( Match_Events::from_espn( $this->response(), '1' ) );
 		$this->assertSame( 'S. Okafor 58 pen', $scorers['home'] );
 		$this->assertSame( 'T. Conway 33, H. Hackney 71, P. Dyer 90+3 og', $scorers['away'] );
 	}

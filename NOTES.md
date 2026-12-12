@@ -3,15 +3,25 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## API-Football key in Settings (12 Dec 2026, local only)
+## Match data from ESPN (12 Dec 2026, local only)
 
-- **RESUME HERE:** the key now lives in Settings → Advanced ("API-Football
-  key", saved hidden like TMDB/Geoapify; option `football.api_football_key`),
-  read by `Match_Day::api_key()`; a `NOP_API_FOOTBALL_KEY` constant in
-  wp-config.php still wins. Health check gained API-Football (`/status`: free,
-  says requests used today). Settings app rebuilt. **Waiting on Neil:** enter
-  a (regenerated) key in local wp-admin; then test against a past Boro game
-  (does the free plan cover the 2026 season?), push, and release.
+- **RESUME HERE:** API-Football dropped: its free plan covers only the
+  2022–2024 seasons (and fixtures now need a season). Match_Day reads ESPN's
+  public soccer JSON instead (no key): `{league}/scoreboard?dates=` finds the
+  game (eng.2, eng.1, eng.fa, eng.league_cup; filter
+  `nop_indieweb_match_leagues`), `{league}/summary?event=` gives score,
+  status, venue and keyEvents; `Match_Events::from_espn()` (tested) maps them,
+  `half_time()` works out the HT score. New meta `nop_indieweb_match_league`.
+  ESPN 403s WordPress's user agent, so requests send `nop-indieweb/<ver>`.
+  Health check "ESPN football" watches the scoreboard's shape. The API key
+  field added earlier today was removed (settings app back as before; the key
+  Neil saved locally was deleted from the option). Tested live on Preston v
+  Boro: local match post #5076 with score, HT, venue, goals+assists, cards,
+  subs, and a test take #5077 at 80'. Unofficial feed: could change. Old
+  local match posts (Wrexham v Boro) hold API-Football ids and won't sync.
+  **Open:** which side ESPN files an own goal under (assumed the player's
+  team, as before); check on the first one. **Next:** push to dev, then the
+  release (wp-deploy), then watch a real match thread on live.
 
 ## From filter (12 Dec 2026, on dev)
 

@@ -369,7 +369,7 @@ Play-by-play notes during a football match are good content, but posting each on
 
 **Scope: Middlesbrough only.** One team means no fixture picker and no settings screen. Store Boro's team ID once, with a filter so another install can use its own team. On matchday the plugin looks up today's fixture and creates the match post, or offers a one-tap "Start match".
 
-**Data source: API-Football (api-sports.io).** It covers the Championship and also the Premier League and cups, so promotion or a cup run needs nothing new. `/fixtures` gives the live minute (`status.elapsed`) and `/fixtures/events` gives goals, cards, subs and VAR with minute, player and team. There is a free tier with a small daily request quota; check current quota and whether the free plan includes the current season at sign-up. Alternatives: football-data.org (free, but goal and booking detail is thinner) and ESPN's scoreboard JSON (unofficial and undocumented, so it could change or disappear).
+**Data source: ESPN's public soccer JSON (decided 2026-12-12).** `{league}/scoreboard?dates=YYYYMMDD` finds the fixture (eng.2 Championship, then eng.1, eng.fa, eng.league_cup); `{league}/summary?event=ID` gives the score, status, venue and `keyEvents` (goals with scorer and assist, cards, subs) with minute. Free and keyless, but unofficial and undocumented, so it could change: the health check watches the scoreboard's shape, and a match keeps the minute and score its takes type if the feed fails. API-Football was the first choice and was dropped: its free plan covers only the 2022–2024 seasons.
 
 **Shape, least code first:**
 
@@ -381,7 +381,7 @@ Play-by-play notes during a football match are good content, but posting each on
 
 **Open decision:** should auto-fetched events (goals, cards) also be posted to the social thread, or appear on the site only? The leaning is site only, so the thread stays in Neil's voice.
 
-**First step:** prototype the API side by fetching a recent Boro match and printing its events in minute order, to judge data quality before building any posting features. Needs a free api-sports.io key.
+**First step:** done: ESPN's feed checked live on Preston v Boro (12 Dec 2026): score, minute, scorers with assists, cards and subs all present.
 
 ### Vouch (webmention extension)
 

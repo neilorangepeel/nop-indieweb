@@ -1,7 +1,7 @@
 <?php
 /**
  * Match Timeline: a Match post's takes and its automated events (goals, cards,
- * subs, VAR from API-Football), merged in minute order from kick-off to full
+ * subs, from ESPN), merged in minute order from kick-off to full
  * time. Takes are h-entries with their own permalinks (the minute links to the
  * take); what the site posts by itself (the events, the full-time take) is set
  * apart in bold, and events have no link.

@@ -130,7 +130,6 @@ class Settings_API {
 			'weather' => [ 'pirate_weather_api_key' => $this->redact( $raw['weather']['pirate_weather_api_key'] ?? '' ) ],
 			'venue'   => [ 'foursquare_api_key'     => $this->redact( $raw['venue']['foursquare_api_key'] ?? '' ) ],
 			'lookups' => [ 'tmdb_api_key'            => $this->redact( $raw['lookups']['tmdb_api_key'] ?? '' ) ],
-			'football' => [ 'api_football_key'      => $this->redact( $raw['football']['api_football_key'] ?? '' ) ],
 			'_meta'   => $this->build_meta(),
 		];
 
@@ -391,7 +390,6 @@ class Settings_API {
 		$this->maybe_set_secret( $clean, $input, 'weather', null,   'pirate_weather_api_key' );
 		$this->maybe_set_secret( $clean, $input, 'venue',   null,   'foursquare_api_key' );
 		$this->maybe_set_secret( $clean, $input, 'lookups', null,   'tmdb_api_key' );
-		$this->maybe_set_secret( $clean, $input, 'football', null,  'api_football_key' );
 
 		// — Syndicators ———————————————————————————————————————————————————————
 		foreach ( [ 'mastodon', 'bluesky', 'pixelfed', 'tumblr' ] as $slug ) {

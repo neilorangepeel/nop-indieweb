@@ -9,41 +9,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Match events from API-Football (/fixtures/events), in the shape stored on a
+ * Match events from ESPN's match summary (`keyEvents`), in the shape stored on a
  * match post, and what the page reads from them. No WordPress, so it is
  * unit-tested in tests/php/MatchEventsTest.php.
  *
  * A stored event: minute ("67", "90+3"), type (goal, penalty, own-goal,
  * missed-penalty, yellow, second-yellow, red, sub, var), side (home or away:
  * the team the event belongs to), player, assist (a sub's player coming on),
- * detail (the API's own wording, e.g. "Goal cancelled").
+ * detail (the feed's own wording, e.g. "Goal - Header").
  */
 class Match_Events {
 
 	/**
-	 * @param array<mixed> $response The API's `response` list.
-	 * @param int          $home_id  The home team's API id.
+	 * ESPN's key events (goals, cards, subs) in the stored shape, in minute order. Kick-off, half-time and delays are
+	 * left out. A goal's participants are the scorer then the assist; a substitution's, the player coming on then the
+	 * one going off (stored as player = off, assist = on, as the page reads them).
+	 *
+	 * @param array<mixed> $key_events The summary's `keyEvents` list.
+	 * @param string       $home_id    The home team's ESPN id.
 	 * @return array<int,array{minute:string,type:string,side:string,player:string,assist:string,detail:string}>
 	 */
-	public static function from_api( array $response, int $home_id ): array {
+	public static function from_espn( array $key_events, string $home_id ): array {
 		$events = [];
-		foreach ( $response as $e ) {
+		foreach ( $key_events as $e ) {
 			if ( ! is_array( $e ) ) {
 				continue;
 			}
-			$detail = (string) ( $e['detail'] ?? '' );
-			$type   = self::type( (string) ( $e['type'] ?? '' ), $detail );
+			$detail = (string) ( $e['type']['text'] ?? '' );
+			$type   = self::espn_type( (string) ( $e['type']['type'] ?? '' ), $detail );
 			if ( '' === $type ) {
 				continue;
 			}
-			$elapsed  = (int) ( $e['time']['elapsed'] ?? 0 );
-			$extra    = (int) ( $e['time']['extra'] ?? 0 );
+			$names = array_map( static fn( $p ) => (string) ( is_array( $p ) ? ( $p['athlete']['displayName'] ?? '' ) : '' ), (array) ( $e['participants'] ?? [] ) );
+			[ $player, $assist ] = 'sub' === $type ? [ $names[1] ?? '', $names[0] ?? '' ] : [ $names[0] ?? '', $names[1] ?? '' ];
 			$events[] = [
-				'minute' => $elapsed . ( $extra ? '+' . $extra : '' ),
+				// "45'+3'" → "45+3".
+				'minute' => str_replace( "'", '', (string) ( $e['clock']['displayValue'] ?? '' ) ),
 				'type'   => $type,
-				'side'   => (int) ( $e['team']['id'] ?? 0 ) === $home_id ? 'home' : 'away',
-				'player' => (string) ( $e['player']['name'] ?? '' ),
-				'assist' => (string) ( $e['assist']['name'] ?? '' ),
+				'side'   => (string) ( $e['team']['id'] ?? '' ) === $home_id ? 'home' : 'away',
+				'player' => $player,
+				'assist' => 'goal' === $type || 'sub' === $type ? $assist : '',
 				'detail' => $detail,
 			];
 		}
@@ -51,28 +56,37 @@ class Match_Events {
 		return $events;
 	}
 
-	private static function type( string $type, string $detail ): string {
-		$d = strtolower( $detail );
-		switch ( strtolower( $type ) ) {
-			case 'goal':
-				return match ( true ) {
-					str_contains( $d, 'missed' )  => 'missed-penalty',
-					str_contains( $d, 'own' )     => 'own-goal',
-					str_contains( $d, 'penalty' ) => 'penalty',
-					default                       => 'goal',
-				};
-			case 'card':
-				return match ( true ) {
-					str_contains( $d, 'second' ) => 'second-yellow',
-					str_contains( $d, 'red' )    => 'red',
-					default                      => 'yellow',
-				};
-			case 'subst':
-				return 'sub';
-			case 'var':
-				return 'var';
+	/** ESPN's event type slug ("goal---header", "penalty---scored", "red-card"…) as a stored type, or '' to leave out. */
+	private static function espn_type( string $slug, string $text ): string {
+		$t = strtolower( $text );
+		return match ( true ) {
+			str_starts_with( $slug, 'own-goal' )                                          => 'own-goal',
+			str_starts_with( $slug, 'penalty' ) && str_contains( $slug, 'scored' )        => 'penalty',
+			str_starts_with( $slug, 'penalty' )                                           => 'missed-penalty',
+			str_starts_with( $slug, 'goal' )                                              => 'goal',
+			'yellow-card' === $slug && str_contains( $t, 'second' )                      => 'second-yellow',
+			'yellow-card' === $slug                                                       => 'yellow',
+			'red-card' === $slug && ( str_contains( $t, 'second' ) || str_contains( $t, 'yellow' ) ) => 'second-yellow',
+			'red-card' === $slug                                                          => 'red',
+			'substitution' === $slug                                                      => 'sub',
+			str_contains( $slug, 'var' )                                                  => 'var',
+			default                                                                       => '',
+		};
+	}
+
+	/**
+	 * The score at half-time ("0–1"), from the goals before it.
+	 *
+	 * @param array<int,array<string,string>> $events Stored events.
+	 */
+	public static function half_time( array $events ): string {
+		$score = [ 'home' => 0, 'away' => 0 ];
+		foreach ( $events as $event ) {
+			if ( self::is_goal( $event ) && self::sort_key( $event['minute'] ) < 46 ) {
+				++$score[ self::scoring_side( $event ) ];
+			}
 		}
-		return '';
+		return $score['home'] . '–' . $score['away'];
 	}
 
 	/** Orders minutes: before kick-off, 1…45, 45+n, HT, 46…90, 90+n, extra time, FT. */

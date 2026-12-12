@@ -15,16 +15,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Match posts and the takes that belong to them (ROADMAP.md: Match kind).
  *
  * A note with the match hashtag (#UTB), posted within an hour of a Boro
- * kick-off, creates the match post from API-Football's fixture. Every #UTB note
+ * kick-off, creates the match post from ESPN's fixture. Every #UTB note
  * posted while that match is on becomes a take: it is linked to the match and
  * stamped with the minute (from the clock, or typed: "67'"). Each take also
- * syncs the match from the API: score, half-time score, venue and the events
- * (goals, cards, subs, VAR), stored on the match post so the record stays on the
- * site. A take that starts with a score ("2-1") sets it when the API has none.
+ * syncs the match from the feed: score, half-time score, venue and the events
+ * (goals, cards, subs), stored on the match post so the record stays on the
+ * site. A take that starts with a score ("2-1") sets it when the feed has none.
  * A scheduled job at full time syncs once more and posts the closing take.
  *
- * Data: API-Football (api-sports.io), key in Settings → Advanced (or a NOP_API_FOOTBALL_KEY constant, which wins)
- * With no key nothing starts and #UTB notes stay plain notes.
+ * Data: ESPN's public scoreboard and match summary JSON (site.api.espn.com): free, no key, but unofficial and
+ * undocumented, so it could change. The competitions searched for the team's fixture: filter
+ * `nop_indieweb_match_leagues`. If the feed fails, nothing starts and #UTB notes stay plain notes; a match already
+ * running keeps the minute and score its takes type.
  */
 class Match_Day {
 
@@ -100,32 +102,35 @@ class Match_Day {
 	 * whether it has finished, and the events. At most once a minute unless forced.
 	 */
 	public static function sync( int $match_id, bool $force = false ): void {
-		$fixture_id = (int) get_post_meta( $match_id, 'nop_indieweb_match_fixture_id', true );
-		$lock       = 'nop_match_synced_' . $match_id;
-		if ( ! $fixture_id || ( ! $force && get_transient( $lock ) ) ) {
+		$event_id = (int) get_post_meta( $match_id, 'nop_indieweb_match_fixture_id', true );
+		$league   = (string) get_post_meta( $match_id, 'nop_indieweb_match_league', true );
+		$lock     = 'nop_match_synced_' . $match_id;
+		if ( ! $event_id || '' === $league || ( ! $force && get_transient( $lock ) ) ) {
 			return;
 		}
 		set_transient( $lock, 1, MINUTE_IN_SECONDS );
 
-		$raw = self::api( 'fixtures', [ 'id' => $fixture_id ] )[0] ?? null;
-		if ( ! is_array( $raw ) ) {
+		$summary = self::espn( $league . '/summary', [ 'event' => $event_id ] );
+		$game    = $summary['header']['competitions'][0] ?? null;
+		if ( ! is_array( $game ) ) {
 			return;
 		}
-		$fixture = self::fixture_from_api( $raw );
+		$fixture = self::fixture_from_espn( $game, $league, (string) ( $summary['header']['league']['name'] ?? '' ) );
 		if ( ! $fixture ) {
 			return;
 		}
-		foreach ( [ 'score' => 'score', 'ht' => 'ht_score', 'venue' => 'venue' ] as $from => $key ) {
-			if ( '' !== $fixture[ $from ] ) {
-				update_post_meta( $match_id, 'nop_indieweb_match_' . $key, $fixture[ $from ] );
+		$events = Match_Events::from_espn( (array) ( $summary['keyEvents'] ?? [] ), $fixture['home_id'] );
+		$venue  = (string) ( $summary['gameInfo']['venue']['fullName'] ?? $fixture['venue'] );
+		$ht     = ( (int) ( $game['status']['period'] ?? 0 ) >= 2 || $fixture['finished'] ) ? Match_Events::half_time( $events ) : '';
+		foreach ( [ 'score' => $fixture['score'], 'ht_score' => $ht, 'venue' => $venue ] as $key => $value ) {
+			if ( '' !== $value ) {
+				update_post_meta( $match_id, 'nop_indieweb_match_' . $key, $value );
 			}
 		}
 		if ( $fixture['finished'] ) {
 			update_post_meta( $match_id, 'nop_indieweb_match_status', 'ft' );
 		}
-		if ( isset( $raw['events'] ) && is_array( $raw['events'] ) ) {
-			update_post_meta( $match_id, 'nop_indieweb_match_events', Match_Events::from_api( $raw['events'], $fixture['home_id'] ) );
-		}
+		update_post_meta( $match_id, 'nop_indieweb_match_events', $events );
 	}
 
 	/**
@@ -258,6 +263,7 @@ class Match_Day {
 				'nop_indieweb_match_competition' => $fixture['competition'],
 				'nop_indieweb_match_venue'       => $fixture['venue'],
 				'nop_indieweb_match_fixture_id'  => $fixture['id'],
+				'nop_indieweb_match_league'      => $fixture['league'],
 				'nop_indieweb_match_status'      => 'live',
 			],
 		], true );
@@ -271,110 +277,102 @@ class Match_Day {
 	}
 
 	/**
-	 * The team's fixture on the (UK) day of a moment. Cached for half an hour, a day
-	 * without one included, so a run of #UTB notes on a free day costs one call.
+	 * The team's fixture on the (UK) day of a moment, from the scoreboard of each competition it might play in. Cached
+	 * for half an hour, a day without one included, so a run of #UTB notes on a free day costs one look.
 	 *
-	 * @return array{id:int,home:string,away:string,home_id:int,kickoff:int,competition:string,venue:string,score:string,ht:string,finished:bool}|null
+	 * @return array{id:int,league:string,home:string,away:string,home_id:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
 	 */
 	public static function fixture_on( int $time ): ?array {
-		$day    = ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( new \DateTimeZone( 'Europe/London' ) )->format( 'Y-m-d' );
+		$day    = ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( new \DateTimeZone( 'Europe/London' ) )->format( 'Ymd' );
 		$key    = 'nop_match_fixture_' . $day;
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached ? $cached : null;
 		}
-		$team = self::team_id();
-		if ( ! $team ) {
-			return null;
+		$team    = (string) apply_filters( 'nop_indieweb_match_team', 'Middlesbrough' );
+		$fixture = null;
+		$failed  = false;
+		// The Championship first; the Premier League and the cups for a promotion or a cup run.
+		foreach ( (array) apply_filters( 'nop_indieweb_match_leagues', [ 'eng.2', 'eng.1', 'eng.fa', 'eng.league_cup' ] ) as $league ) {
+			$board = self::espn( $league . '/scoreboard', [ 'dates' => $day ] );
+			if ( null === $board ) {
+				$failed = true;
+				continue;
+			}
+			foreach ( (array) ( $board['events'] ?? [] ) as $event ) {
+				$game  = $event['competitions'][0] ?? null;
+				$teams = is_array( $game ) ? array_map( static fn( $c ) => (string) ( $c['team']['displayName'] ?? '' ), (array) ( $game['competitors'] ?? [] ) ) : [];
+				if ( in_array( $team, $teams, true ) ) {
+					$fixture = self::fixture_from_espn( $game, (string) $league, (string) ( $board['leagues'][0]['name'] ?? '' ) );
+					break 2;
+				}
+			}
 		}
-		$found = self::api( 'fixtures', [ 'team' => $team, 'date' => $day, 'timezone' => 'Europe/London' ] );
-		if ( null === $found ) {
-			return null; // The API failed: don't cache, try again next time.
+		if ( null === $fixture && $failed ) {
+			return null; // A scoreboard failed: don't cache "no game", try again next time.
 		}
-		$fixture = is_array( $found[0] ?? null ) ? self::fixture_from_api( $found[0] ) : null;
 		set_transient( $key, $fixture ?? [], 30 * MINUTE_IN_SECONDS );
 		return $fixture;
 	}
 
 	/**
-	 * One fixture from the API, in our shape. Null when it lacks a kick-off.
+	 * One game from ESPN (a scoreboard event's or the summary header's competition), in our shape. Null without a
+	 * kick-off or both teams.
 	 *
-	 * @param array<mixed> $f A `response` item from /fixtures.
-	 * @return array{id:int,home:string,away:string,home_id:int,kickoff:int,competition:string,venue:string,score:string,ht:string,finished:bool}|null
+	 * @param array<mixed> $game        The competition: id, date, competitors, status, venue.
+	 * @param string       $league      ESPN's league slug, e.g. eng.2, which the summary needs.
+	 * @param string       $competition The league's name.
+	 * @return array{id:int,league:string,home:string,away:string,home_id:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
 	 */
-	private static function fixture_from_api( array $f ): ?array {
-		$kickoff = strtotime( (string) ( $f['fixture']['date'] ?? '' ) );
-		if ( ! $kickoff ) {
+	private static function fixture_from_espn( array $game, string $league, string $competition ): ?array {
+		$kickoff = strtotime( (string) ( $game['date'] ?? '' ) );
+		$sides   = [];
+		foreach ( (array) ( $game['competitors'] ?? [] ) as $c ) {
+			if ( is_array( $c ) && in_array( $c['homeAway'] ?? '', [ 'home', 'away' ], true ) ) {
+				$sides[ $c['homeAway'] ] = $c;
+			}
+		}
+		if ( ! $kickoff || ! isset( $sides['home'], $sides['away'] ) ) {
 			return null;
 		}
-		$pair = fn( $h, $a ) => ( null !== $h && null !== $a ) ? (int) $h . '–' . (int) $a : '';
+		$started = 'pre' !== ( $game['status']['type']['state'] ?? 'pre' );
 		return [
-			'id'          => (int) ( $f['fixture']['id'] ?? 0 ),
-			'home'        => (string) ( $f['teams']['home']['name'] ?? '' ),
-			'away'        => (string) ( $f['teams']['away']['name'] ?? '' ),
-			'home_id'     => (int) ( $f['teams']['home']['id'] ?? 0 ),
+			'id'          => (int) ( $game['id'] ?? 0 ),
+			'league'      => $league,
+			'home'        => (string) ( $sides['home']['team']['displayName'] ?? '' ),
+			'away'        => (string) ( $sides['away']['team']['displayName'] ?? '' ),
+			'home_id'     => (string) ( $sides['home']['id'] ?? '' ),
 			'kickoff'     => $kickoff,
-			'competition' => (string) ( $f['league']['name'] ?? '' ),
-			'venue'       => (string) ( $f['fixture']['venue']['name'] ?? '' ),
-			'score'       => $pair( $f['goals']['home'] ?? null, $f['goals']['away'] ?? null ),
-			'ht'          => $pair( $f['score']['halftime']['home'] ?? null, $f['score']['halftime']['away'] ?? null ),
-			'finished'    => in_array( (string) ( $f['fixture']['status']['short'] ?? '' ), [ 'FT', 'AET', 'PEN' ], true ),
+			'competition' => $competition,
+			'venue'       => (string) ( $game['venue']['fullName'] ?? '' ),
+			'score'       => $started ? (int) ( $sides['home']['score'] ?? 0 ) . '–' . (int) ( $sides['away']['score'] ?? 0 ) : '',
+			'finished'    => ! empty( $game['status']['type']['completed'] ),
 		];
 	}
 
-	/** The team's API id: filter `nop_indieweb_match_team_id`, else looked up once by name and remembered. */
-	private static function team_id(): int {
-		$id = (int) apply_filters( 'nop_indieweb_match_team_id', (int) get_option( 'nop_indieweb_match_team_id', 0 ) );
-		if ( $id ) {
-			return $id;
-		}
-		$name = (string) apply_filters( 'nop_indieweb_match_team', 'Middlesbrough' );
-		foreach ( self::api( 'teams', [ 'search' => $name ] ) ?? [] as $t ) {
-			if ( is_array( $t ) && 0 === strcasecmp( (string) ( $t['team']['name'] ?? '' ), $name ) ) {
-				$id = (int) ( $t['team']['id'] ?? 0 );
-				update_option( 'nop_indieweb_match_team_id', $id, false );
-				return $id;
-			}
-		}
-		return 0;
-	}
-
 	/**
-	 * One API-Football request. The `response` list, or null with no key or on any failure (logged).
+	 * One request to ESPN's soccer feed. The decoded answer, or null on any failure (logged).
 	 *
 	 * @param array<string,int|string> $params Query parameters.
 	 * @return array<mixed>|null
 	 */
-	private static function api( string $path, array $params ): ?array {
-		$key = self::api_key();
-		if ( '' === $key ) {
-			return null;
-		}
-		$response = wp_remote_get( 'https://v3.football.api-sports.io/' . $path . '?' . http_build_query( $params ), [
-			'timeout' => 10,
-			'headers' => [ 'x-apisports-key' => $key ],
+	public static function espn( string $path, array $params ): ?array {
+		$response = wp_safe_remote_get( 'https://site.api.espn.com/apis/site/v2/sports/soccer/' . $path . '?' . http_build_query( $params ), [
+			'timeout'             => 10,
+			'limit_response_size' => 4 * MB_IN_BYTES,
+			// The feed refuses WordPress's own user agent ("WordPress/7.2; …", 403), so the plugin names itself.
+			'user-agent'          => 'nop-indieweb/' . NOP_INDIEWEB_VERSION,
 		] );
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			\NOP\IndieWeb\nop_indieweb_log( 'Match: API-Football request failed', [ 'path' => $path, 'error' => is_wp_error( $response ) ? $response->get_error_message() : wp_remote_retrieve_response_code( $response ) ] );
+			\NOP\IndieWeb\nop_indieweb_log( 'Match: ESPN request failed', [ 'path' => $path, 'error' => is_wp_error( $response ) ? $response->get_error_message() : wp_remote_retrieve_response_code( $response ) ] );
 			return null;
 		}
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
-		// The API answers 200 with an `errors` object for a bad key, the daily limit or a season the plan doesn't cover.
 		if ( ! is_array( $body ) ) {
-			\NOP\IndieWeb\nop_indieweb_log( 'Match: API-Football answer unreadable', [ 'path' => $path ] );
+			\NOP\IndieWeb\nop_indieweb_log( 'Match: ESPN answer unreadable', [ 'path' => $path ] );
 			return null;
 		}
-		if ( ! empty( $body['errors'] ) ) {
-			\NOP\IndieWeb\nop_indieweb_log( 'Match: API-Football error', [ 'path' => $path, 'errors' => $body['errors'] ] );
-			return null;
-		}
-		return is_array( $body['response'] ?? null ) ? $body['response'] : null;
-	}
-
-	/** The API-Football key: Settings → Advanced, or a NOP_API_FOOTBALL_KEY constant in wp-config.php, which wins. */
-	public static function api_key(): string {
-		$key = defined( 'NOP_API_FOOTBALL_KEY' ) ? (string) constant( 'NOP_API_FOOTBALL_KEY' ) : (string) \NOP\IndieWeb\nop_indieweb_get_option( 'football.api_football_key', '' );
-		return (string) apply_filters( 'nop_indieweb_match_api_key', $key );
+		return $body;
 	}
 
 	private static function has_hashtag( string $content ): bool {

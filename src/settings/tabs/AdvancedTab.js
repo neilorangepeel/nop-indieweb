@@ -29,12 +29,6 @@ const ENRICHMENT_KEYS = [
 		label:   __( 'TMDB API key', 'nop-indieweb' ),
 		help:    __( 'Film metadata for watch posts. Free from themoviedb.org.', 'nop-indieweb' ),
 	},
-	{
-		section: 'football',
-		key:     'api_football_key',
-		label:   __( 'API-Football key', 'nop-indieweb' ),
-		help:    __( 'Live score, minute and events for match posts. Free from dashboard.api-football.com (100 requests/day).', 'nop-indieweb' ),
-	},
 ];
 
 export default function AdvancedTab( { settings, setSettings } ) {
