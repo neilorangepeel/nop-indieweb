@@ -62,7 +62,7 @@ a.nop-match-timeline__minute:focus-visible {
 	align-items: center;
 	gap: 0.4em;
 	inline-size: fit-content;
-	margin-block-start: var(--wp--preset--spacing--10, 0.25rem);
+	margin-block-start: var(--wp--preset--spacing--20, 0.5rem);
 	color: inherit;
 	text-decoration: none;
 }
