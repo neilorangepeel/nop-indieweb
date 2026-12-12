@@ -8,7 +8,7 @@
 }
 
 .nop-match-lineup__pitch {
-	--nop-pitch-stripe: color-mix(in srgb, currentColor 4%, transparent);
+	--nop-pitch-stripe: color-mix(in srgb, currentColor 2.5%, transparent);
 	position: relative;
 	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	/* Mowing stripes, twelve bands down the pitch, so halfway falls on a band's edge. */
