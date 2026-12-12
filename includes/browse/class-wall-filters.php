@@ -276,15 +276,15 @@ final class Wall_Filters {
 	}
 
 	/**
-	 * How many entries matching these filters fall in each year ("2012" => n), or, given a year, in each of its months
-	 * ("05" => n): the bars of the year strip. Kept like count().
+	 * How many entries matching these filters fall in each year (2012 => n), or, given a year, in each of its months
+	 * (5 => n): the Logbook's years and months. Kept like count().
 	 *
 	 * @param string[] $kinds Kind slugs.
 	 * @param string[] $tags  Tag slugs.
 	 * @param string   $terms Words searched for, or none.
 	 * @param string   $year  A year to count by month, or none to count by year.
 	 * @param string   $day   A day of the year, or none.
-	 * @return array<string, int>
+	 * @return array<int, int>
 	 */
 	public static function periods( array $kinds, array $tags, string $terms = '', string $year = '', string $day = '' ): array {
 		sort( $kinds );
@@ -316,7 +316,7 @@ final class Wall_Filters {
 				)
 			);
 			foreach ( $rows as $row ) {
-				$periods[ (string) $row->period ] = (int) $row->n;
+				$periods[ (int) $row->period ] = (int) $row->n;
 			}
 			ksort( $periods );
 		}

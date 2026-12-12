@@ -56,7 +56,7 @@ if ( '' !== $year ) {
 	$items  .= $pill( $year, $year_n, Filters::url( [ Filters::WHEN => strlen( $when ) > 4 ? $year : '' ] ), 4 === strlen( $when ), $aria( $year, $year_n ) );
 	foreach ( range( 1, 12 ) as $m ) {
 		$value  = sprintf( '%s-%02d', $year, $m );
-		$n      = $months[ sprintf( '%02d', $m ) ] ?? 0;
+		$n      = $months[ $m ] ?? 0;
 		$on     = $value === $when;
 		$items .= $pill( wp_date( 'M', (int) strtotime( $value . '-01 12:00 UTC' ), new DateTimeZone( 'UTC' ) ), $n, Filters::url( [ Filters::WHEN => $on ? $year : $value ] ), $on, $aria( Filters::when_label( $value ), $n ) );
 	}
@@ -64,9 +64,9 @@ if ( '' !== $year ) {
 	// Every year the Logbook spans, newest first, so the list stays put while the other filters change.
 	$counts = Filters::periods( $kinds, $tags, $words, '', $day );
 	$all    = array_keys( Filters::periods( [], [] ) );
-	$first  = $all ? (int) min( $all ) : (int) wp_date( 'Y' );
-	foreach ( range( max( (int) wp_date( 'Y' ), $all ? (int) max( $all ) : 0 ), $first ) as $y ) {
-		$n      = $counts[ (string) $y ] ?? 0;
+	$first  = $all ? min( $all ) : (int) wp_date( 'Y' );
+	foreach ( range( max( (int) wp_date( 'Y' ), $all ? max( $all ) : 0 ), $first ) as $y ) {
+		$n      = $counts[ $y ] ?? 0;
 		$items .= $pill( (string) $y, $n, Filters::url( [ Filters::WHEN => (string) $y ] ), false, $aria( (string) $y, $n ) );
 	}
 }
