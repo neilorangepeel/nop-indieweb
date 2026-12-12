@@ -332,6 +332,14 @@ class Registry {
 				'label'       => __( 'Away team', 'nop-indieweb' ),
 				'description' => 'Match post: the away team.',
 			] ),
+			'nop_indieweb_match_home_code'   => array_merge( $string, [
+				'label'       => __( 'Home code', 'nop-indieweb' ),
+				'description' => 'Match post: the home side\'s three-letter code from ESPN, e.g. PNE.',
+			] ),
+			'nop_indieweb_match_away_code'   => array_merge( $string, [
+				'label'       => __( 'Away code', 'nop-indieweb' ),
+				'description' => 'Match post: the away side\'s three-letter code from ESPN, e.g. MID.',
+			] ),
 			'nop_indieweb_match_home_short'  => array_merge( $string, [
 				'label'       => __( 'Home team, short', 'nop-indieweb' ),
 				'description' => 'Match post: the home team\'s short name for the scorecard ("Boro"). Empty: worked out from the name.',

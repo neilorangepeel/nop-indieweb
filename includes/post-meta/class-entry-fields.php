@@ -37,6 +37,7 @@ final class Entry_Fields {
 		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
 		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away',
+		'match_home_code', 'match_away_code', 'match_scoreline',
 	];
 
 	/** @var array<int,array<string,string>> Values per post, worked out once a request. */
@@ -272,6 +273,14 @@ final class Entry_Fields {
 				$goals                  = '' !== $score ? explode( '–', $score ) : [];
 				$f['match_home_short']  = self::meta( $post_id, 'match_home_short' ) ?: \NOP\IndieWeb\Football\Match_Clock::short_name( $home, $short );
 				$f['match_away_short']  = self::meta( $post_id, 'match_away_short' ) ?: \NOP\IndieWeb\Football\Match_Clock::short_name( $away, $short );
+				// The one-line scoreboard, as a results ticker sets it: "PNE 1–3 BORO" (or "PNE v BORO" before a score).
+				// Each side's code: the list (filter `nop_indieweb_match_codes`; Boro is BORO, not ESPN's MID) wins,
+				// then ESPN's three letters stored on the match, then the short name's first three.
+				$codes                  = (array) apply_filters( 'nop_indieweb_match_codes', [ 'Middlesbrough' => 'BORO' ] );
+				$code                   = fn( string $name, string $side ) => (string) ( $codes[ $name ] ?? ( self::meta( $post_id, 'match_' . $side . '_code' ) ?: mb_strtoupper( mb_substr( (string) $f[ 'match_' . $side . '_short' ], 0, 3 ) ) ) );
+				$f['match_home_code']   = $code( $home, 'home' );
+				$f['match_away_code']   = $code( $away, 'away' );
+				$f['match_scoreline']   = '' !== $score ? "{$f['match_home_code']} {$score} {$f['match_away_code']}" : "{$f['match_home_code']} v {$f['match_away_code']}";
 				$f['match_home_goals']  = 2 === count( $goals ) ? $goals[0] : '';
 				$f['match_away_goals']  = 2 === count( $goals ) ? $goals[1] : '';
 				$ht                    = self::meta( $post_id, 'match_ht_score' );

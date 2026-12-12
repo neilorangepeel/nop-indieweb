@@ -39,7 +39,12 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   day):** the timeline's style.css is now a live-text layout (one column,
   minute tab hanging from a full-width rule, goals "Goal! 0–1" on their own
   line, takes tinted), one type size, all in currentColor; the goal's running
-  score moved from under the minute into its label.
+  score moved from under the minute into its label. **Third pass:** back to
+  a table (minute column, hairline rows, no tint, goal label inline). Team
+  codes: `nop_indieweb_match_home_code` / `_away_code` from ESPN's
+  `team.abbreviation` (stored on create and sync); fields `match_home_code`,
+  `match_away_code`, `match_scoreline` ("PNE 1–3 BORO"); filter
+  `nop_indieweb_match_codes` overrides (default Middlesbrough → BORO).
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.
