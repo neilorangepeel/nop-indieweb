@@ -140,7 +140,7 @@ class Match_Events {
 	 * @param array<int,array<string,string>> $events Stored events, in minute order.
 	 * @return array{home:string,away:string}
 	 */
-	public static function scorers( array $events ): array {
+	public static function scorers( array $events, bool $listed = false ): array {
 		$names = [ 'home' => [], 'away' => [] ];
 		foreach ( $events as $event ) {
 			if ( ! self::is_goal( $event ) ) {
@@ -150,6 +150,12 @@ class Match_Events {
 			$side = self::scoring_side( $event );
 			$name = '' !== $event['player'] ? $event['player'] : '?';
 			$names[ $side ][ $name ][] = $event['minute'] . $mark;
+		}
+		if ( $listed ) {
+			// One per line, as a scoreboard sets them: "T. Small (59′)", "L. Castledine (24′, 80′ pen)".
+			$short = static fn( string $name ) => (string) preg_replace( '/^(\p{L})\S*\s+(?=\S)/u', '$1. ', $name );
+			$list  = fn( array $players ) => implode( "\n", array_map( fn( $name, $minutes ) => $short( (string) $name ) . ' (' . implode( ', ', array_map( fn( $m ) => (string) preg_replace( '/^([\d+]+)/', '$1′', (string) $m ), $minutes ) ) . ')', array_keys( $players ), $players ) );
+			return [ 'home' => $list( $names['home'] ), 'away' => $list( $names['away'] ) ];
 		}
 		$line = fn( array $players ) => implode( ', ', array_map( fn( $name, $minutes ) => $name . ' ' . implode( ', ', $minutes ), array_keys( $players ), $players ) );
 		return [ 'home' => $line( $names['home'] ), 'away' => $line( $names['away'] ) ];

@@ -36,8 +36,8 @@ final class Entry_Fields {
 		'camera_line', 'camera_name',
 		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
-		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away',
-		'match_home_code', 'match_away_code', 'match_scoreline',
+		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away', 'match_scorers_home_list', 'match_scorers_away_list',
+		'match_home_code', 'match_away_code', 'match_scoreline', 'match_score_mid',
 	];
 
 	/** @var array<int,array<string,string>> Values per post, worked out once a request. */
@@ -280,6 +280,7 @@ final class Entry_Fields {
 				$code                   = fn( string $name, string $side ) => (string) ( $codes[ $name ] ?? ( self::meta( $post_id, 'match_' . $side . '_code' ) ?: mb_strtoupper( mb_substr( (string) $f[ 'match_' . $side . '_short' ], 0, 3 ) ) ) );
 				$f['match_home_code']   = $code( $home, 'home' );
 				$f['match_away_code']   = $code( $away, 'away' );
+				$f['match_score_mid']   = '' !== $score ? $score : 'v';
 				$f['match_scoreline']   = '' !== $score ? "{$f['match_home_code']} {$score} {$f['match_away_code']}" : "{$f['match_home_code']} v {$f['match_away_code']}";
 				$f['match_home_goals']  = 2 === count( $goals ) ? $goals[0] : '';
 				$f['match_away_goals']  = 2 === count( $goals ) ? $goals[1] : '';
@@ -307,6 +308,10 @@ final class Entry_Fields {
 				$scorers                = \NOP\IndieWeb\Football\Match_Events::scorers( is_array( $events ) ? $events : [] );
 				$f['match_scorers_home'] = $scorers['home'];
 				$f['match_scorers_away'] = $scorers['away'];
+				// The same, one scorer a line under each side's code: "T. Small (59′)" (newlines; the theme sets pre-line).
+				$listed                       = \NOP\IndieWeb\Football\Match_Events::scorers( is_array( $events ) ? $events : [], true );
+				$f['match_scorers_home_list'] = $listed['home'];
+				$f['match_scorers_away_list'] = $listed['away'];
 				$f['subtitle']          = $f['match_competition'];
 				$f['detail']            = implode( ' · ', array_filter( [ $score, $f['match_result'] ] ) );
 				break;

@@ -45,6 +45,9 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   `team.abbreviation` (stored on create and sync); fields `match_home_code`,
   `match_away_code`, `match_scoreline` ("PNE 1–3 BORO"); filter
   `nop_indieweb_match_codes` overrides (default Middlesbrough → BORO).
+  Also `match_score_mid` ("1–3" or "v") and `match_scorers_*_list` (one
+  scorer a line, "T. Small (59′)", from `Match_Events::scorers( $e, true )`,
+  tested) for the three-cell scoreboard.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.

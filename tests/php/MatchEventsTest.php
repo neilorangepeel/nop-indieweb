@@ -61,6 +61,12 @@ final class MatchEventsTest extends TestCase {
 		$this->assertSame( 'T. Conway 33, H. Hackney 71, P. Dyer 90+3 og', $scorers['away'] );
 	}
 
+	public function test_scorers_listed_one_a_line_with_initials(): void {
+		$scorers = Match_Events::scorers( Match_Events::from_espn( $this->response(), '1' ), true );
+		$this->assertSame( 'S. Okafor (58′ pen)', $scorers['home'] );
+		$this->assertSame( "T. Conway (33′)\nH. Hackney (71′)\nP. Dyer (90+3′ og)", $scorers['away'] );
+	}
+
 	public function test_same_player_twice_shares_a_name(): void {
 		$events = [
 			[ 'minute' => '12', 'type' => 'goal', 'side' => 'home', 'player' => 'Conway', 'assist' => '', 'detail' => '' ],
