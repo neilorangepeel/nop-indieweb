@@ -145,12 +145,12 @@ a.nop-match-timeline__minute:focus-visible {
 		grid-column: 3;
 	}
 
-	/* Every cell the same inset from its lines, as a spreadsheet pads its cells. */
+	/* Every cell the same inset from its lines, as a spreadsheet pads its cells: half a gutter and a step more. */
 	.nop-match-timeline__minute,
 	.nop-match-timeline__label,
 	.nop-match-timeline__detail,
 	.nop-match-timeline__body {
-		padding-inline: var(--wp--preset--spacing--20, 0.5rem);
+		padding-inline: calc(var(--wp--preset--spacing--40, 1.5rem) / 2 + var(--wp--preset--spacing--20, 0.5rem));
 	}
 
 	/* The full-time line has no author: it runs across both columns. */
