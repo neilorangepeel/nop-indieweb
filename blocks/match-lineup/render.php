@@ -28,8 +28,9 @@ if ( ! $nop_match_id || 'match' !== get_post_meta( $nop_match_id, 'nop_indieweb_
 $nop_events = get_post_meta( $nop_match_id, 'nop_indieweb_match_events', true );
 $nop_marks  = Match_Lineup::marks( is_array( $nop_events ) ? $nop_events : [] );
 
-// A ball (the ink, so it follows the theme) for a goal; an own goal is the same ball, ringed.
-$nop_ball = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8l3 2.2-1.1 3.6H6.1L5 7z" fill="currentColor"/><path d="M8 4.8V1M11 7l3.7-1.2M9.9 10.6l2.2 3M6.1 10.6l-2.2 3M5 7L1.3 5.8" stroke="currentColor" stroke-width="1.2"/></svg>';
+// A goal is the match kind's own ball (Kind_Icons), in the ink so it follows the theme; an own goal is the same ball,
+// ringed.
+$nop_ball = '<svg viewBox="0 0 256 256" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="' . esc_attr( \NOP\IndieWeb\Kind\Kind_Icons::path( 'match' ) ) . '"/></svg>';
 
 // Before a player's name: a ball per goal and their card, each with words for screen readers.
 $nop_icons = static function ( string $name ) use ( $nop_marks, $nop_ball ): string {
