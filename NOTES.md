@@ -26,7 +26,8 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   after the release, `match start --date=2026-12-12` then `match gather`).
   Only stamps meta, never posts out. Tested locally (#5078 became a 36' take).
   **Takes show who said them (same day):** each take in the match timeline
-  has its author's avatar and display name above it (an h-card, core
+  has its author's avatar and name at the start of its first line, like a
+  comment (an h-card, core
   get_avatar, so the face is the account's Gravatar); not on the automated
   full-time take. Locally it reads "admin" with a grey placeholder because
   imported posts belong to Studio's admin user.

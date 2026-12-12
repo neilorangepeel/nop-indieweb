@@ -35,16 +35,22 @@
 	text-decoration: underline;
 }
 
-/* A take's byline: the author's face and name above what they said. */
+/* A take reads like a comment: the author's face and name, then what they said, on the same line. */
 .nop-match-timeline__body {
 	min-width: 0;
+}
+
+.nop-match-timeline__author + .nop-match-timeline__text,
+.nop-match-timeline__author + .nop-match-timeline__text > :first-child {
+	display: inline;
 }
 
 .nop-match-timeline__author {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5em;
-	margin-bottom: 0.35em;
+	gap: 0.4em;
+	margin-inline-end: 0.1em; /* The content's own leading space does the rest. */
+	vertical-align: bottom;
 	color: inherit;
 	font-weight: 700;
 	text-decoration: none;
@@ -56,8 +62,8 @@
 }
 
 .nop-match-timeline__author img {
-	width: 1.75em;
-	height: 1.75em;
+	width: 1.5em;
+	height: 1.5em;
 	border-radius: 50%;
 	object-fit: cover;
 }
