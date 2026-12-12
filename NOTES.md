@@ -3,9 +3,26 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## From filter (12 Dec 2026, local only)
+
+- **RESUME HERE:** new taxonomy `nop_from` (`Kind\From_Taxonomy`): where a
+  post was first posted, an index of its `nop_indieweb_platform` (or, where
+  that is missing/`entries`, `nop_indieweb_service`: strava, letterboxd,
+  health-auto-export → Apple Health); anything else is This site. Set on save
+  and when either meta changes. `bin/assign-from.php` (dry run unless
+  `apply`) backfills; then `wp transient delete --all`. Wall_Filters reads
+  `?from=twitter,swarm` (any of them), with counts, chips, Clear all; a From
+  pill counts among the other From choices (widens), like kinds. Fixed on the
+  way: the main query now always keeps the Logbook-kinds clause (a From-only
+  view let in a non-Logbook kind). Unit test FromTaxonomyTest (89 OK),
+  PHPStan clean. Local applied (2,026 posts). Dev mix (read 12 Dec): Twitter
+  11,977, Instagram 2,012, Facebook 1,801, Swarm 1,523, Strava 235, This site
+  ~225, Dribbble 90, Tumblr 34, Mastodon 26, Bluesky 16, Apple Health 7,
+  Letterboxd 6, Pixelfed 3. **On dev:** push, then run the backfill there.
+
 ## Years filter + On this day (12 Dec 2026, on dev)
 
-- **RESUME HERE:** new block `nop-indieweb/years` (blocks/years): On this
+- New block `nop-indieweb/years` (blocks/years): On this
   day, then every year newest first, each a pill with its count among the
   other filters (same markup as the kind pills, so the theme's pill class
   styles it); a chosen year shows its months. Tried first as a bar chart

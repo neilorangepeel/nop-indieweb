@@ -204,6 +204,7 @@ class Plugin {
 		( new Venue_Category_Taxonomy() )->register();
 		( new Exercise_Type_Taxonomy() )->register();
 		( new Camera_Taxonomy() )->register();
+		( new \NOP\IndieWeb\Kind\From_Taxonomy() )->register();
 		( new \NOP\IndieWeb\Kind\Kind_Scoping() )->register();
 		( new \NOP\IndieWeb\Kind\Hashtags() )->register();
 		( new \NOP\IndieWeb\Kind\Logbook() )->register();

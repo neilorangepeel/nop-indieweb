@@ -29,6 +29,7 @@ $year  = substr( $when, 0, 4 );
 $kinds = Filters::kinds();
 $tags  = Filters::tags();
 $words = implode( ' ', Filters::words() );
+$from  = Filters::from();
 
 $pill = static function ( string $text, int $n, string $href, bool $on, string $aria ): string {
 	$attrs = $on ? ' aria-current="true" class="is-current"' : ( 0 === $n ? ' aria-disabled="true" tabindex="-1" class="is-empty"' : '' );
@@ -47,12 +48,12 @@ $aria = static fn( string $name, int $n ): string => sprintf( _n( '%1$s, %2$s en
 // On this day: today (or the day chosen), counted among the other filters. A day has its own month, so choosing it
 // keeps a chosen year but lets go of a chosen month.
 $the_day = '' !== $day ? $day : wp_date( 'm-d' );
-$day_n   = Filters::count( $kinds, $tags, $words, $year, $the_day );
+$day_n   = Filters::count( $kinds, $tags, $words, $year, $the_day, $from );
 $items   = $pill( __( 'On this day', 'nop-indieweb' ), $day_n, Filters::url( [ Filters::DAY => '' !== $day ? '' : $the_day, Filters::WHEN => $year ] ), '' !== $day, $aria( Filters::day_label( $the_day ), $day_n ) );
 
 if ( '' !== $year ) {
 	// A year chosen: the year itself (choosing it again clears it), then its months.
-	$months  = Filters::periods( $kinds, $tags, $words, $year, $day );
+	$months  = Filters::periods( $kinds, $tags, $words, $year, $day, $from );
 	$year_n  = array_sum( $months );
 	$items  .= $pill( $year, $year_n, Filters::url( [ Filters::WHEN => strlen( $when ) > 4 ? $year : '' ] ), 4 === strlen( $when ), $aria( $year, $year_n ) );
 	foreach ( range( 1, 12 ) as $m ) {
@@ -63,7 +64,7 @@ if ( '' !== $year ) {
 	}
 } else {
 	// Every year the Logbook spans, newest first, so the list stays put while the other filters change.
-	$counts = Filters::periods( $kinds, $tags, $words, '', $day );
+	$counts = Filters::periods( $kinds, $tags, $words, '', $day, $from );
 	$all    = array_keys( Filters::periods( [], [] ) );
 	$first  = $all ? min( $all ) : (int) wp_date( 'Y' );
 	foreach ( range( max( (int) wp_date( 'Y' ), $all ? max( $all ) : 0 ), $first ) as $y ) {
