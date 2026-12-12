@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "nop-indieweb/years",
+	"title": "Logbook Years",
+	"description": "On the Logbook: every year as a filter link with its count among the current filters, newest first. A chosen year shows its months; On this day is today's date in every year.",
+	"category": "nop-indieweb-meta",
+	"icon": "calendar-alt",
+	"keywords": [ "year", "month", "archive", "logbook", "on this day" ],
+	"editorScript": "file:./editor.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php",
+	"supports": {
+		"html": false,
+		"typography": { "fontSize": true },
+		"spacing": { "margin": true },
+		"interactivity": { "clientNavigation": true }
+	}
+}

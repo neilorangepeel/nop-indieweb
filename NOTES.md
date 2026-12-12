@@ -3,18 +3,20 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
-## Year strip + On this day (12 Dec 2026, local only)
+## Years filter + On this day (12 Dec 2026, local only)
 
-- **RESUME HERE:** new block `nop-indieweb/year-strip` (blocks/year-strip):
-  a bar per year, height = share of entries among the other filters; a year
-  opens its months (All years steps back); On this day = today in every year.
-  Filters in `Wall_Filters`: `?when=2012` / `?when=2012-05` and `?on=12-12`
-  (not `day`: core owns it). Kind and tag counts, chips, Clear all, search's
-  hidden fields and the cached counts all carry the date; new `periods()`
-  counts by year or month (SUBSTRING, works on SQLite and MySQL). browse.js:
-  strip links swap the wall in place. Orange Peel puts it in the drawer as
-  a "When" row. Checked locally: desktop, phone, months, click-through with
-  no reload, no JS errors; PHPStan clean, PHPUnit 86 OK. Not pushed.
+- **RESUME HERE:** new block `nop-indieweb/years` (blocks/years): On this
+  day, then every year newest first, each a pill with its count among the
+  other filters (same markup as the kind pills, so the theme's pill class
+  styles it); a chosen year shows its months. Tried first as a bar chart
+  (year strip) and dropped: Neil wants pills, and time last, as it narrows
+  rather than starts a search. Filters in `Wall_Filters`: `?when=2012` /
+  `?when=2012-05` and `?on=12-12` (not `day`: core owns it). Kind and tag
+  counts, chips, Clear all, search's hidden fields and cached counts carry
+  the date; `periods()` counts by year or month (SUBSTRING: SQLite and
+  MySQL). browse.js swaps the wall in place. Checked locally (desktop,
+  phone, months, click-through, no reload, no JS errors); PHPStan clean,
+  PHPUnit 86 OK. Not pushed.
 - **Next (filter plan, Orange Peel STRUCTURE.md):** split Tags into About and
   Where, hide replies/reposts by default, From row; then the sentence summary
   and entries linking back into the filters.
