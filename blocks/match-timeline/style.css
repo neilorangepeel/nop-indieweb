@@ -141,9 +141,13 @@ a.nop-match-timeline__minute:focus-visible {
 		display: contents;
 	}
 
-	/* A take sits in the words' column, a little in from its lines on each side, so the quote reads as set apart. */
+	/* The words' column sits a little in from its lines on each side, events and takes alike. */
 	.nop-match-timeline__body {
 		grid-column: 3;
+	}
+
+	.nop-match-timeline__detail,
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body {
 		padding-inline: var(--wp--preset--spacing--20, 0.5rem);
 	}
 
