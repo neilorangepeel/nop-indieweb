@@ -278,8 +278,13 @@ final class Entry_Fields {
 				/* translators: %s: half-time score, e.g. 0–1 */
 				$f['match_ht']          = '' !== $ht ? sprintf( __( 'HT %s', 'nop-indieweb' ), $ht ) : '';
 				$f['match_venue']       = self::meta( $post_id, 'match_venue' );
-				// The scoreboard's kicker, as a programme sets it: "English Championship · Wed 4 Nov".
-				$f['match_kicker']      = implode( ' · ', array_filter( [ self::meta( $post_id, 'match_competition' ), $kickoff ? (string) wp_date( 'D j M', $kickoff ) : '' ] ) );
+				// The scoreboard's kicker, as a programme sets it: "Championship · Deepdale · Sat 12 Dec, 12:30" (ESPN's
+				// "English League Championship" read short).
+				$f['match_kicker']      = implode( ' · ', array_filter( [
+					(string) preg_replace( '/^English (League )?/', '', self::meta( $post_id, 'match_competition' ) ),
+					self::meta( $post_id, 'match_venue' ),
+					$kickoff ? (string) wp_date( 'D j M, H:i', $kickoff ) : '',
+				] ) );
 				// The foot carries the facts too: "Full time · Half-time 0–1 · Racecourse Ground · KO 19:45".
 				$f['match_status_line'] = implode( ' · ', array_filter( [
 					$f['match_result'],

@@ -68,54 +68,78 @@ foreach ( Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 	];
 }
 
-// The events, worded for a reader.
+// The events, worded for a reader: a short bold label ("Goal!", "Yellow card") then the rest, so a theme can set the
+// label apart. Substitutions a side makes in the same minute share one row.
 $nop_events = get_post_meta( $nop_match_id, 'nop_indieweb_match_events', true );
 $nop_teams  = [
 	'home' => (string) get_post_meta( $nop_match_id, 'nop_indieweb_match_home', true ),
 	'away' => (string) get_post_meta( $nop_match_id, 'nop_indieweb_match_away', true ),
 ];
+$nop_merged = [];
 foreach ( Match_Events::with_score( is_array( $nop_events ) ? $nop_events : [] ) as $nop_event ) {
-	$nop_team   = esc_html( $nop_teams[ $nop_event['side'] ?? 'home' ] ?? '' );
-	$nop_player = esc_html( (string) ( $nop_event['player'] ?? '' ) );
-	$nop_assist = esc_html( (string) ( $nop_event['assist'] ?? '' ) );
-	$nop_score  = esc_html( (string) ( $nop_event['score'] ?? '' ) );
-	$nop_for    = esc_html( $nop_teams[ Match_Events::scoring_side( $nop_event ) ] ?? '' );
-	$nop_text   = match ( $nop_event['type'] ?? '' ) {
-		/* translators: 1: team, 2: scorer (the running score sits under the minute) */
-		'goal'           => sprintf( __( 'Goal! %1$s. %2$s', 'nop-indieweb' ), $nop_team, $nop_player )
-			/* translators: %s: the player who made the assist */
-			. ( '' !== $nop_assist ? sprintf( __( ', assisted by %s', 'nop-indieweb' ), $nop_assist ) : '' ),
+	$nop_last = end( $nop_merged );
+	if ( 'sub' === ( $nop_event['type'] ?? '' ) && $nop_last && 'sub' === $nop_last['type']
+		&& $nop_last['minute'] === ( $nop_event['minute'] ?? '' ) && $nop_last['side'] === ( $nop_event['side'] ?? '' ) ) {
+		$nop_merged[ array_key_last( $nop_merged ) ]['subs'][] = $nop_event;
+		continue;
+	}
+	$nop_event['subs'] = [ $nop_event ];
+	$nop_merged[]      = $nop_event;
+}
+foreach ( $nop_merged as $nop_event ) {
+	$nop_team   = $nop_teams[ $nop_event['side'] ?? 'home' ] ?? '';
+	$nop_player = (string) ( $nop_event['player'] ?? '' );
+	$nop_assist = (string) ( $nop_event['assist'] ?? '' );
+	$nop_score  = (string) ( $nop_event['score'] ?? '' );
+	$nop_for    = $nop_teams[ Match_Events::scoring_side( $nop_event ) ] ?? '';
+	$nop_swaps  = implode( ', ', array_map(
+		/* translators: 1: player coming on, 2: player going off */
+		static fn( $s ) => sprintf( __( '%1$s for %2$s', 'nop-indieweb' ), (string) ( $s['assist'] ?? '' ), (string) ( $s['player'] ?? '' ) ),
+		$nop_event['subs']
+	) );
+	[ $nop_label, $nop_text ] = match ( $nop_event['type'] ?? '' ) {
+		'goal'           => [
+			__( 'Goal!', 'nop-indieweb' ),
+			/* translators: 1: team, 2: scorer */
+			sprintf( __( '%1$s. %2$s', 'nop-indieweb' ), $nop_team, $nop_player )
+				/* translators: %s: the player who made the assist */
+				. ( '' !== $nop_assist ? sprintf( __( ', assisted by %s', 'nop-indieweb' ), $nop_assist ) : '' ),
+		],
 		/* translators: 1: team, 2: scorer */
-		'penalty'        => sprintf( __( 'Penalty scored! %1$s. %2$s', 'nop-indieweb' ), $nop_team, $nop_player ),
+		'penalty'        => [ __( 'Penalty scored!', 'nop-indieweb' ), sprintf( __( '%1$s. %2$s', 'nop-indieweb' ), $nop_team, $nop_player ) ],
 		/* translators: 1: team the goal counts for, 2: the player who put it in his own net */
-		'own-goal'       => sprintf( __( 'Own goal. %1$s. %2$s', 'nop-indieweb' ), $nop_for, $nop_player ),
+		'own-goal'       => [ __( 'Own goal.', 'nop-indieweb' ), sprintf( __( '%1$s. %2$s', 'nop-indieweb' ), $nop_for, $nop_player ) ],
 		/* translators: 1: player, 2: team */
-		'missed-penalty' => sprintf( __( 'Penalty missed: %1$s (%2$s)', 'nop-indieweb' ), $nop_player, $nop_team ),
+		'missed-penalty' => [ __( 'Penalty missed', 'nop-indieweb' ), sprintf( __( '%1$s, %2$s', 'nop-indieweb' ), $nop_player, $nop_team ) ],
 		/* translators: 1: player, 2: team */
-		'yellow'         => sprintf( __( 'Yellow card: %1$s (%2$s)', 'nop-indieweb' ), $nop_player, $nop_team ),
+		'yellow'         => [ __( 'Yellow card', 'nop-indieweb' ), sprintf( __( '%1$s, %2$s', 'nop-indieweb' ), $nop_player, $nop_team ) ],
 		/* translators: 1: player, 2: team */
-		'second-yellow'  => sprintf( __( 'Second yellow, sent off: %1$s (%2$s)', 'nop-indieweb' ), $nop_player, $nop_team ),
+		'second-yellow'  => [ __( 'Second yellow, sent off', 'nop-indieweb' ), sprintf( __( '%1$s, %2$s', 'nop-indieweb' ), $nop_player, $nop_team ) ],
 		/* translators: 1: player, 2: team */
-		'red'            => sprintf( __( 'Red card: %1$s (%2$s)', 'nop-indieweb' ), $nop_player, $nop_team ),
-		/* translators: 1: team, 2: player coming on, 3: player going off */
-		'sub'            => sprintf( __( 'Substitution, %1$s: %2$s on, %3$s off', 'nop-indieweb' ), $nop_team, $nop_assist, $nop_player ),
+		'red'            => [ __( 'Red card', 'nop-indieweb' ), sprintf( __( '%1$s, %2$s', 'nop-indieweb' ), $nop_player, $nop_team ) ],
+		'sub'            => [
+			_n( 'Substitution', 'Substitutions', count( $nop_event['subs'] ), 'nop-indieweb' ),
+			/* translators: 1: team, 2: who came on for whom, e.g. Joseph for Strelec, Sarmiento for Castledine */
+			sprintf( __( '%1$s: %2$s', 'nop-indieweb' ), $nop_team, $nop_swaps ),
+		],
 		/* translators: 1: team, 2: the decision, e.g. Goal cancelled */
-		'var'            => sprintf( __( 'VAR, %1$s: %2$s', 'nop-indieweb' ), $nop_team, esc_html( (string) ( $nop_event['detail'] ?? '' ) ) ),
-		default          => '',
+		'var'            => [ __( 'VAR', 'nop-indieweb' ), sprintf( __( '%1$s: %2$s', 'nop-indieweb' ), $nop_team, (string) ( $nop_event['detail'] ?? '' ) ) ],
+		default          => [ '', '' ],
 	};
-	if ( '' === $nop_text ) {
+	if ( '' === $nop_label ) {
 		continue;
 	}
 	$nop_minute = (string) ( $nop_event['minute'] ?? '' );
 	$nop_rows[] = [
 		'key'  => Match_Events::sort_key( $nop_minute ),
 		'html' => sprintf(
-			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s%4$s</span><p class="nop-match-timeline__text">%3$s</p></li>',
+			'<li class="nop-match-timeline__event is-%1$s"><span class="nop-match-timeline__minute">%2$s%5$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label">%3$s</strong> <span class="nop-match-timeline__detail">%4$s</span></p></li>',
 			esc_attr( (string) $nop_event['type'] ),
 			esc_html( $nop_minute_label( $nop_minute ) ),
-			wp_kses( $nop_text, [] ), // Its parts are escaped above; this keeps a translation from adding markup.
+			esc_html( $nop_label ),
+			esc_html( $nop_text ),
 			// A goal carries the running score under its minute, so the left edge tells the match.
-			Match_Events::is_goal( $nop_event ) ? '<span class="nop-match-timeline__score">' . $nop_score . '</span>' : ''
+			Match_Events::is_goal( $nop_event ) ? '<span class="nop-match-timeline__score">' . esc_html( $nop_score ) . '</span>' : ''
 		),
 	];
 }

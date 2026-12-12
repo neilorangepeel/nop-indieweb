@@ -81,17 +81,19 @@
 	margin-bottom: 0;
 }
 
-/* What the site posts by itself is set apart from the takes: goals and the full-time take bold, the other events
-   (cards, subs, VAR) in quieter capitals. */
-.nop-match-timeline__event:is(.is-goal, .is-penalty, .is-own-goal) .nop-match-timeline__text,
-.nop-match-timeline__take.is-automated .nop-match-timeline__text {
-	font-weight: 700;
+/* What the site posts by itself is set apart from the takes, which are the main read: the events smaller and in a
+   softer ink, each led by a bold label ("Goal!", "Yellow card"); the full-time take bold. */
+.nop-match-timeline__event .nop-match-timeline__text {
+	font-size: 0.875em;
 }
 
-.nop-match-timeline__event:not(.is-goal, .is-penalty, .is-own-goal) .nop-match-timeline__text {
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	font-size: 0.875em;
+.nop-match-timeline__detail {
+	color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.nop-match-timeline__label,
+.nop-match-timeline__take.is-automated .nop-match-timeline__text {
+	font-weight: 700;
 }
 
 .nop-match-timeline__event .nop-match-timeline__text {

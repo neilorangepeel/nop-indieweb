@@ -31,6 +31,11 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   get_avatar, so the face is the account's Gravatar); not on the automated
   full-time take. Locally it reads "admin" with a grey placeholder because
   imported posts belong to Studio's admin user.
+  **Timeline wording (same day):** events are a bold label ("Goal!",
+  "Yellow card") plus a softer detail span; subs a side makes in the same
+  minute share a row ("Joseph for Strelec, Sarmiento for Castledine"). The
+  kicker field now reads "Championship · Deepdale · Sat 12 Dec, 12:30".
+  Orange Peel's match typography commit relies on both.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.
