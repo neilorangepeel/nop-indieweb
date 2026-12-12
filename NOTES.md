@@ -67,6 +67,15 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   (min 20rem a panel): side by side on the page, stacked on phones and in the
   pop-up. No container query, no turned pitch, no away reversal. Faint
   mowing stripes (`--nop-pitch-stripe`, 2.5% ink).
+  **Ground photos (12 Dec):** fields `match_ground_url` / `match_ground_credit`
+  (Entry_Fields) read the attachment whose meta `nop_indieweb_ground` equals the
+  match's venue (ESPN's name); its caption is the credit. Set on an attachment
+  with `studio wp post meta update <id> nop_indieweb_ground "Deepdale"`
+  (`nop_indieweb_ground_source` keeps the source page). Local: Deepdale #5088
+  (domfell, Flickr, CC BY 2.0, 1024px only), Racecourse Ground #5089 (John
+  Lord, Commons, CC BY 2.0). Rule: from the stand, across the pitch; CC BY /
+  BY-SA / CC0 only. **Open:** a UI for tagging (attachment field), and the
+  photos need adding on live by hand.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.

@@ -37,7 +37,7 @@ final class Entry_Fields {
 		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
 		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away', 'match_scorers_home_list', 'match_scorers_away_list',
-		'match_home_code', 'match_away_code', 'match_scoreline', 'match_score_mid',
+		'match_home_code', 'match_away_code', 'match_scoreline', 'match_score_mid', 'match_ground_url', 'match_ground_credit',
 	];
 
 	/** @var array<int,array<string,string>> Values per post, worked out once a request. */
@@ -288,6 +288,11 @@ final class Entry_Fields {
 				/* translators: %s: half-time score, e.g. 0–1 */
 				$f['match_ht']          = '' !== $ht ? sprintf( __( 'HT %s', 'nop-indieweb' ), $ht ) : '';
 				$f['match_venue']       = self::meta( $post_id, 'match_venue' );
+				// A picture of the ground: the attachment whose nop_indieweb_ground meta is this venue (ESPN's name), its
+				// caption the credit ("Photo: domfell, CC BY 2.0").
+				$ground                    = '' !== $f['match_venue'] ? get_posts( [ 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'nop_indieweb_ground', 'meta_value' => $f['match_venue'], 'no_found_rows' => true ] ) : []; // phpcs:ignore WordPress.DB.SlowDBQuery -- one indexed key, single row.
+				$f['match_ground_url']     = $ground ? (string) wp_get_attachment_image_url( (int) $ground[0], 'full' ) : '';
+				$f['match_ground_credit']  = $ground ? (string) wp_get_attachment_caption( (int) $ground[0] ) : '';
 				// The scoreboard's kicker, as a programme sets it: "Championship · Deepdale · Sat 12 Dec, 12:30" (ESPN's
 				// "English League Championship" read short).
 				$f['match_kicker']      = implode( ' · ', array_filter( [
