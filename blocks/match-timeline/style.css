@@ -64,7 +64,6 @@ a.nop-match-timeline__minute:focus-visible {
 	inline-size: fit-content;
 	margin-block-start: var(--wp--preset--spacing--10, 0.25rem);
 	color: inherit;
-	font-weight: 700;
 	text-decoration: none;
 }
 
