@@ -211,14 +211,14 @@
 
 	.nop-match-lineup__team.is-home {
 		padding-block-end: var(--wp--preset--spacing--20, 0.5rem);
-		padding-inline-end: 3.5em;
+		padding-inline-end: 2em; /* Just clear of the centre circle. */
 		border-block-end: 0;
 		border-inline-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	}
 
 	.nop-match-lineup__team.is-away {
 		padding-block-start: calc(var(--wp--preset--spacing--20, 0.5rem) * 2 + 1.2em);
-		padding-inline-start: 3.5em;
+		padding-inline-start: 2em;
 	}
 
 	.nop-match-lineup__lines {
