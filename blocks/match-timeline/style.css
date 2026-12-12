@@ -137,7 +137,9 @@ a.nop-match-timeline__minute:focus-visible {
 		column-gap: 0; /* The cells' own padding is the space either side of each gridline. */
 	}
 
-	.nop-match-timeline__event > .nop-match-timeline__text {
+	/* An event's label and words become cells of the row; so do the full-time row's ("Score", the result). */
+	.nop-match-timeline__event > .nop-match-timeline__text,
+	.nop-match-timeline__take.is-automated :is(.nop-match-timeline__body, .nop-match-timeline__text, .nop-match-timeline__text > p) {
 		display: contents;
 	}
 
@@ -169,13 +171,13 @@ a.nop-match-timeline__minute:focus-visible {
 
 	.nop-match-timeline__minute,
 	.nop-match-timeline__detail,
-	.nop-match-timeline__body {
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body {
 		position: relative;
 	}
 
 	.nop-match-timeline__minute::after,
 	.nop-match-timeline__detail::before,
-	.nop-match-timeline__body::before {
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
 		content: "";
 		position: absolute;
 		inset-block: -100vmax;
@@ -189,7 +191,7 @@ a.nop-match-timeline__minute:focus-visible {
 	}
 
 	.nop-match-timeline__detail::before,
-	.nop-match-timeline__body::before {
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
 		inset-inline-end: 100%;
 	}
 

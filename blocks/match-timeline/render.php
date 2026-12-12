@@ -36,14 +36,19 @@ $nop_rows = [];
 
 // The takes: an event comes before a take stamped with the same minute (you react to it). Here a take loses the
 // minute and score typed at its start (the minute column and the events say them); the full-time take, which links
-// to this page on social, reads just the result.
+// to this page on social, reads just the result, labelled "Score" like an event.
 $nop_ft_take = (int) get_post_meta( $nop_match_id, 'nop_indieweb_match_ft_take', true );
 $nop_result  = \NOP\IndieWeb\Post_Meta\Entry_Fields::value( 'match_score_line', $nop_match_id );
 foreach ( Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 	$nop_minute = (string) get_post_meta( $nop_take, 'nop_indieweb_match_minute', true );
 	$nop_body   = $nop_take === $nop_ft_take
-		/* translators: %s: the result, e.g. Wrexham 1–2 Middlesbrough */
-		? '<p>' . esc_html( sprintf( __( 'Full time: %s.', 'nop-indieweb' ), (string) $nop_result ) ) . '</p>'
+		// A row like the events': "Score" in the label column, the result beside it.
+		? sprintf(
+			'<p><strong class="nop-match-timeline__label"><span aria-hidden="true">%1$s</span><span class="screen-reader-text">%2$s</span></strong> <span class="nop-match-timeline__detail">%3$s</span></p>',
+			esc_html_x( 'Score', 'the final score, a label', 'nop-indieweb' ),
+			esc_html__( 'Final score', 'nop-indieweb' ),
+			esc_html( (string) $nop_result )
+		)
 		: apply_filters( 'the_content', \NOP\IndieWeb\Football\Match_Clock::strip_typed_lead( (string) get_post_field( 'post_content', $nop_take ) ) );
 	// Who said it: the author's face and name, an h-card, on every take but the automated full-time one.
 	$nop_author = (int) get_post_field( 'post_author', $nop_take );
