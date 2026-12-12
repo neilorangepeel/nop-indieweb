@@ -566,3 +566,4 @@ them; `posts_per_page => -1` only in migrations and the cached counts.
 ## Club colours (12 Dec)
 `nop_indieweb_match_home_colours` / `_away_colours`: "#main #second" from ESPN team.color/alternateColor, saved on create and every sync (force-sync backfills: `Match_Day::sync( $id, true )`). The theme maps them to palette presets for the scoreboard dots. On live: backfill existing match posts after deploy.
 - **Key moments (12 Dec):** match-timeline `keyMoments` attribute: goals and cards only, one wrapping line (minute, mark, player), no takes; ol.is-key.
+- **Streams (12 Dec):** match-timeline `show`: all | takes | events (one stream alone; class is-takes/is-events).

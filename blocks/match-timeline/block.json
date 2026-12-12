@@ -53,6 +53,15 @@
 		"keyMoments": {
 			"type": "boolean",
 			"default": false
+		},
+		"show": {
+			"type": "string",
+			"enum": [
+				"all",
+				"takes",
+				"events"
+			],
+			"default": "all"
 		}
 	}
 }

@@ -35,13 +35,15 @@ $nop_minute_label = static function ( string $minute ): string {
 $nop_rows = [];
 // Key moments: only the goals and cards, each as minute, mark and player, in one line; no takes.
 $nop_key = ! empty( $attributes['keyMoments'] );
+// Or one stream of the two: the takes alone (the report) or the events alone (the record).
+$nop_show = in_array( $attributes['show'] ?? 'all', [ 'takes', 'events' ], true ) ? $attributes['show'] : 'all';
 
 // The takes: an event comes before a take stamped with the same minute (you react to it). Here a take loses the
 // minute and score typed at its start (the minute column and the events say them); the full-time take, which links
 // to this page on social, reads just the result, its label cell blank.
 $nop_ft_take = (int) get_post_meta( $nop_match_id, 'nop_indieweb_match_ft_take', true );
 $nop_result  = \NOP\IndieWeb\Post_Meta\Entry_Fields::value( 'match_score_line', $nop_match_id );
-foreach ( $nop_key ? [] : Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
+foreach ( $nop_key || 'events' === $nop_show ? [] : Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 	$nop_minute = (string) get_post_meta( $nop_take, 'nop_indieweb_match_minute', true );
 	$nop_body   = $nop_take === $nop_ft_take
 		// A row like the events': the label cell left blank, the result beside it.
@@ -92,7 +94,7 @@ foreach ( Match_Events::with_score( is_array( $nop_events ) ? $nop_events : [] )
 	$nop_event['subs'] = [ $nop_event ];
 	$nop_merged[]      = $nop_event;
 }
-foreach ( $nop_merged as $nop_event ) {
+foreach ( 'takes' === $nop_show ? [] : $nop_merged as $nop_event ) {
 	$nop_team   = $nop_teams[ $nop_event['side'] ?? 'home' ] ?? '';
 	$nop_player = (string) ( $nop_event['player'] ?? '' );
 	$nop_assist = (string) ( $nop_event['assist'] ?? '' );
@@ -192,6 +194,6 @@ printf(
 	'<ol %1$s>%2$s</ol>',
 	get_block_wrapper_attributes( $nop_key
 		? [ 'class' => 'nop-match-timeline is-key', 'aria-label' => esc_attr__( 'Key moments', 'nop-indieweb' ) ]
-		: [ 'class' => 'nop-match-timeline', 'aria-label' => esc_attr__( 'The match, minute by minute', 'nop-indieweb' ) ] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		: [ 'class' => 'nop-match-timeline' . ( 'all' === $nop_show ? '' : ' is-' . $nop_show ), 'aria-label' => esc_attr__( 'The match, minute by minute', 'nop-indieweb' ) ] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	implode( '', array_column( $nop_rows, 'html' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 );
