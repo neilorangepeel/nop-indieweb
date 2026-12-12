@@ -57,10 +57,10 @@ a.nop-match-timeline__minute:focus-visible {
 }
 
 /* A take reads like a quote: what was said, then who said it underneath, their face and name as its citation. */
-/* Quoted (British single marks), the opening mark hung in the margin so the words keep the column's edge. */
+/* Quoted (double marks), the opening mark hung in the margin so the words keep the column's edge. */
 .nop-match-timeline__take:not(.is-automated) .nop-match-timeline__text {
 	position: relative;
-	quotes: "\2018" "\2019";
+	quotes: "\201C" "\201D";
 }
 
 .nop-match-timeline__take:not(.is-automated) .nop-match-timeline__text > :first-child::before {
