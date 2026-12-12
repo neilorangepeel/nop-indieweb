@@ -340,6 +340,14 @@ class Registry {
 				'label'       => __( 'Away code', 'nop-indieweb' ),
 				'description' => 'Match post: the away side\'s three-letter code from ESPN, e.g. MID.',
 			] ),
+			'nop_indieweb_match_home_colours' => array_merge( $string, [
+				'label'       => __( 'Home colours', 'nop-indieweb' ),
+				'description' => 'Match post: the home club\'s colours from ESPN, main then second, e.g. "#0b2341 #ffffff".',
+			] ),
+			'nop_indieweb_match_away_colours' => array_merge( $string, [
+				'label'       => __( 'Away colours', 'nop-indieweb' ),
+				'description' => 'Match post: the away club\'s colours from ESPN, main then second.',
+			] ),
 			'nop_indieweb_match_home_short'  => array_merge( $string, [
 				'label'       => __( 'Home team, short', 'nop-indieweb' ),
 				'description' => 'Match post: the home team\'s short name for the scorecard ("Boro"). Empty: worked out from the name.',
