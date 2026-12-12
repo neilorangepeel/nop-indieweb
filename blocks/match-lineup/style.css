@@ -6,17 +6,32 @@
 .nop-match-lineup {
 	--nop-pitch-line: color-mix(in srgb, currentColor 25%, transparent);
 	--nop-pitch-stripe: color-mix(in srgb, currentColor 2.5%, transparent);
+	container-type: inline-size;
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-	gap: var(--wp--preset--spacing--40, 1.5rem);
+	column-gap: var(--wp--preset--spacing--40, 1.5rem);
+	row-gap: var(--wp--preset--spacing--20, 0.5rem);
 	margin: 0;
 }
 
+/* Each panel's three rows (label, half, who came on) on the figure's grid, so side by side the halves are the same
+   height and the rows line up across. */
 .nop-match-lineup__team {
-	display: flex;
-	flex-direction: column;
-	gap: var(--wp--preset--spacing--20, 0.5rem);
+	display: grid;
+	grid-row: span 3;
+	grid-template-rows: subgrid;
 	min-width: 0;
+}
+
+/* Stacked, a step before the second side. */
+.nop-match-lineup__team.is-away .nop-match-lineup__label {
+	margin-block-start: var(--wp--preset--spacing--30, 1rem);
+}
+
+@container (min-width: 41.5rem) {
+	.nop-match-lineup__team.is-away .nop-match-lineup__label {
+		margin-block-start: 0;
+	}
 }
 
 .nop-match-lineup__label,
@@ -27,7 +42,6 @@
 /* The half: goal line at the top, halfway at the foot, six mowing bands between. */
 .nop-match-lineup__half {
 	position: relative;
-	flex: 1;
 	display: flex;
 	flex-direction: column;
 	overflow: clip;
