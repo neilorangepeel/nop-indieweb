@@ -8,8 +8,11 @@
 }
 
 .nop-match-lineup__pitch {
+	--nop-pitch-stripe: color-mix(in srgb, currentColor 4%, transparent);
 	position: relative;
 	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
+	/* Mowing stripes, twelve bands down the pitch, so halfway falls on a band's edge. */
+	background: repeating-linear-gradient(to bottom, var(--nop-pitch-stripe) 0 calc(100% / 12), transparent 0 calc(100% / 6));
 }
 
 /* The centre circle, on the halfway line (the home side's bottom edge). */
@@ -23,6 +26,8 @@
 	translate: -50% -50%;
 	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 	border-radius: 50%;
+	/* The centre spot. */
+	background: radial-gradient(circle, color-mix(in srgb, currentColor 40%, transparent) 0 0.15em, transparent 0.17em);
 	pointer-events: none;
 }
 
@@ -193,6 +198,7 @@
 @container (min-width: 44rem) {
 	.nop-match-lineup__pitch {
 		display: flex;
+		background: repeating-linear-gradient(to right, var(--nop-pitch-stripe) 0 calc(100% / 12), transparent 0 calc(100% / 6));
 	}
 
 	.nop-match-lineup__team {
