@@ -26,8 +26,13 @@
 	border-top: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
-.nop-match-timeline__minute {
+/* Minutes and scores in tabular figures, so they line up down their columns. */
+.nop-match-timeline__minute,
+.nop-match-timeline__label {
 	font-variant-numeric: tabular-nums;
+}
+
+.nop-match-timeline__minute {
 	text-decoration: none;
 	color: inherit;
 }
