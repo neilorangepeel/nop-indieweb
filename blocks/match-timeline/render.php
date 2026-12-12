@@ -36,16 +36,15 @@ $nop_rows = [];
 
 // The takes: an event comes before a take stamped with the same minute (you react to it). Here a take loses the
 // minute and score typed at its start (the minute column and the events say them); the full-time take, which links
-// to this page on social, reads just the result, labelled "Score" like an event.
+// to this page on social, reads just the result, its label cell blank.
 $nop_ft_take = (int) get_post_meta( $nop_match_id, 'nop_indieweb_match_ft_take', true );
 $nop_result  = \NOP\IndieWeb\Post_Meta\Entry_Fields::value( 'match_score_line', $nop_match_id );
 foreach ( Match_Day::takes( $nop_match_id ) as $nop_i => $nop_take ) {
 	$nop_minute = (string) get_post_meta( $nop_take, 'nop_indieweb_match_minute', true );
 	$nop_body   = $nop_take === $nop_ft_take
-		// A row like the events': "Score" in the label column, the result beside it.
+		// A row like the events': the label cell left blank (words for screen readers only), the result beside it.
 		? sprintf(
-			'<p><strong class="nop-match-timeline__label"><span aria-hidden="true">%1$s</span><span class="screen-reader-text">%2$s</span></strong> <span class="nop-match-timeline__detail">%3$s</span></p>',
-			esc_html_x( 'Score', 'the final score, a label', 'nop-indieweb' ),
+			'<p><strong class="nop-match-timeline__label"><span class="screen-reader-text">%1$s</span></strong> <span class="nop-match-timeline__detail">%2$s</span></p>',
 			esc_html__( 'Final score', 'nop-indieweb' ),
 			esc_html( (string) $nop_result )
 		)
