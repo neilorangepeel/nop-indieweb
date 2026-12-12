@@ -45,7 +45,7 @@
 	display: flex;
 	flex-direction: column;
 	overflow: clip;
-	padding-block-end: 3em; /* Clear of the centre circle. */
+	padding-block-end: 1.5em; /* With the last line's own space, clear of the centre circle. */
 	border: var(--wp--custom--line, 1px) solid var(--nop-pitch-line);
 	background: repeating-linear-gradient(to bottom, var(--nop-pitch-stripe) 0 calc(100% / 6), transparent 0 calc(100% / 3));
 }
