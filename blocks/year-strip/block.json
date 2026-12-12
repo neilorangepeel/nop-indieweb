@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "nop-indieweb/year-strip",
+	"title": "Logbook Year Strip",
+	"description": "On the Logbook: a bar for every year, as tall as its share of entries among the current filters. A year opens its months; On this day shows today's date in every year.",
+	"category": "nop-indieweb-meta",
+	"icon": "chart-bar",
+	"keywords": [ "year", "archive", "logbook", "on this day" ],
+	"editorScript": "file:./editor.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php",
+	"supports": {
+		"html": false,
+		"color": { "text": true, "background": false, "link": false },
+		"typography": { "fontSize": true },
+		"spacing": { "margin": true },
+		"interactivity": { "clientNavigation": true }
+	}
+}

@@ -34,9 +34,12 @@ final class Wall_Filters {
 	public const SEARCH = 'q';
 	// Words kept from earlier searches (Enter keeps what was typed): each a chip, all of them searched together.
 	public const WORDS  = 'words';
+	// A year or a month (?when=2012, ?when=2012-05) and a day of the year (?on=12-12: that day in every year).
+	public const WHEN = 'when';
+	public const DAY  = 'on';
 
 	public function register(): void {
-		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, [ self::KIND, self::SEARCH, self::WORDS ] ) );
+		add_filter( 'query_vars', fn( $vars ) => array_merge( $vars, [ self::KIND, self::SEARCH, self::WORDS, self::WHEN, self::DAY ] ) );
 		add_action( 'pre_get_posts', [ $this, 'narrow' ], 20 );
 		add_filter( 'render_block_core/term-name', [ $this, 'toggle' ], 10, 3 );
 		add_filter( 'render_block_core/search', [ $this, 'search_form' ], 10, 2 );
@@ -67,6 +70,18 @@ final class Wall_Filters {
 		return array_values( array_unique( array_filter( $words, static fn( $w ) => '' !== $w ) ) );
 	}
 
+	/** The year or month chosen: "2012" or "2012-05", or none. */
+	public static function when(): string {
+		$when = (string) get_query_var( self::WHEN );
+		return preg_match( '/^(19|20)\d\d(-(0[1-9]|1[0-2]))?$/', $when ) ? $when : '';
+	}
+
+	/** The day of the year chosen, "12-12" (every 12 December), or none. */
+	public static function day(): string {
+		$day = (string) get_query_var( self::DAY );
+		return preg_match( '/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $day ) ? $day : '';
+	}
+
 	/** Everything searched for: the kept words and what is in the field now. */
 	public static function terms(): string {
 		return trim( implode( ' ', self::words() ) . ' ' . self::search() );
@@ -77,7 +92,7 @@ final class Wall_Filters {
 	}
 
 	public static function active(): bool {
-		return Logbook::is_logbook() && ( self::kinds() || self::tags() || '' !== self::terms() );
+		return Logbook::is_logbook() && ( self::kinds() || self::tags() || '' !== self::terms() || '' !== self::when() || '' !== self::day() );
 	}
 
 	/** The current view's address with one filter changed (and back to page one). */
@@ -90,6 +105,8 @@ final class Wall_Filters {
 					'tag'        => implode( '+', self::tags() ),
 					self::WORDS  => implode( ',', self::words() ),
 					self::SEARCH => self::search(),
+					self::WHEN   => self::when(),
+					self::DAY    => self::day(),
 				],
 				$change
 			),
@@ -112,6 +129,26 @@ final class Wall_Filters {
 			// As ?q= and ?w=, not ?s=: a search would turn the Logbook into the search results page.
 			$query->set( 's', self::terms() );
 		}
+		$date = self::date_query( self::when(), self::day() );
+		if ( $date ) {
+			$query->set( 'date_query', $date );
+		}
+	}
+
+	/** A date_query for a year or month ("2012", "2012-05") and a day of the year ("12-12"); empty for neither. */
+	private static function date_query( string $when, string $day ): array {
+		$date = [];
+		if ( '' !== $when ) {
+			$date['year'] = (int) substr( $when, 0, 4 );
+			if ( 7 === strlen( $when ) ) {
+				$date['month'] = (int) substr( $when, 5, 2 );
+			}
+		}
+		if ( '' !== $day ) {
+			$date['month'] = (int) substr( $day, 0, 2 );
+			$date['day']   = (int) substr( $day, 3, 2 );
+		}
+		return $date ? [ $date ] : [];
 	}
 
 	/** A kind or topic in a Terms Query on the Logbook toggles that filter. */
@@ -142,9 +179,9 @@ final class Wall_Filters {
 		$words = implode( ' ', self::words() );
 		// Every pill's count comes from one grouped count per view (see counts()), not a query per pill.
 		if ( Kind_Taxonomy::TAXONOMY === $taxonomy ) {
-			$count = self::counts( $taxonomy, [], self::tags(), $words )[ $term->slug ] ?? 0;
+			$count = self::counts( $taxonomy, [], self::tags(), $words, self::when(), self::day() )[ $term->slug ] ?? 0;
 		} else {
-			$count = $on ? self::count( self::kinds(), self::tags(), $words ) : ( self::counts( $taxonomy, self::kinds(), self::tags(), $words )[ $term->slug ] ?? 0 );
+			$count = $on ? self::count( self::kinds(), self::tags(), $words, self::when(), self::day() ) : ( self::counts( $taxonomy, self::kinds(), self::tags(), $words, self::when(), self::day() )[ $term->slug ] ?? 0 );
 		}
 		if ( $on ) {
 			$p->set_attribute( 'aria-current', 'true' );
@@ -165,21 +202,23 @@ final class Wall_Filters {
 	 * @param string[] $kinds Kind slugs.
 	 * @param string[] $tags  Tag slugs.
 	 * @param string   $terms Words searched for, or none.
+	 * @param string   $when  A year or month, or none.
+	 * @param string   $day   A day of the year, or none.
 	 */
-	public static function count( array $kinds, array $tags, string $terms = '' ): int {
+	public static function count( array $kinds, array $tags, string $terms = '', string $when = '', string $day = '' ): int {
 		sort( $kinds );
 		sort( $tags );
-		$key = 'nop_wall_count_' . md5( wp_json_encode( [ $kinds, $tags, $terms, (int) get_option( 'nop_wall_counts_version', 0 ) ] ) );
+		$key = 'nop_wall_count_' . md5( wp_json_encode( [ $kinds, $tags, $terms, $when, $day, (int) get_option( 'nop_wall_counts_version', 0 ) ] ) );
 		static $seen = [];
 		if ( isset( $seen[ $key ] ) ) {
 			return $seen[ $key ];
 		}
-		$kept   = self::kept( $kinds, $tags, $terms );
+		$kept   = self::kept( $kinds, $tags, $terms, $when, $day );
 		$cached = $kept ? get_transient( $key ) : false;
 		if ( false !== $cached ) {
 			return $seen[ $key ] = (int) $cached;
 		}
-		$count = (int) ( new \WP_Query( self::args( $kinds, $tags, $terms ) + [ 'posts_per_page' => 1 ] ) )->found_posts;
+		$count = (int) ( new \WP_Query( self::args( $kinds, $tags, $terms, $when, $day ) + [ 'posts_per_page' => 1 ] ) )->found_posts;
 		if ( $kept ) {
 			set_transient( $key, $count, DAY_IN_SECONDS );
 		}
@@ -195,22 +234,24 @@ final class Wall_Filters {
 	 * @param string[] $kinds    Kind slugs.
 	 * @param string[] $tags     Tag slugs.
 	 * @param string   $terms    Words searched for, or none.
+	 * @param string   $when     A year or month, or none.
+	 * @param string   $day      A day of the year, or none.
 	 * @return array<string, int>
 	 */
-	public static function counts( string $taxonomy, array $kinds, array $tags, string $terms = '' ): array {
+	public static function counts( string $taxonomy, array $kinds, array $tags, string $terms = '', string $when = '', string $day = '' ): array {
 		sort( $kinds );
 		sort( $tags );
-		$key = 'nop_wall_counts_' . md5( wp_json_encode( [ $taxonomy, $kinds, $tags, $terms, (int) get_option( 'nop_wall_counts_version', 0 ) ] ) );
+		$key = 'nop_wall_counts_' . md5( wp_json_encode( [ $taxonomy, $kinds, $tags, $terms, $when, $day, (int) get_option( 'nop_wall_counts_version', 0 ) ] ) );
 		static $seen = [];
 		if ( isset( $seen[ $key ] ) ) {
 			return $seen[ $key ];
 		}
-		$kept   = self::kept( $kinds, $tags, $terms );
+		$kept   = self::kept( $kinds, $tags, $terms, $when, $day );
 		$cached = $kept ? get_transient( $key ) : false;
 		if ( is_array( $cached ) ) {
 			return $seen[ $key ] = $cached;
 		}
-		$ids    = ( new \WP_Query( self::args( $kinds, $tags, $terms ) + [ 'posts_per_page' => -1, 'no_found_rows' => true ] ) )->posts;
+		$ids    = ( new \WP_Query( self::args( $kinds, $tags, $terms, $when, $day ) + [ 'posts_per_page' => -1, 'no_found_rows' => true ] ) )->posts;
 		$counts = [];
 		if ( $ids ) {
 			global $wpdb;
@@ -235,19 +276,75 @@ final class Wall_Filters {
 	}
 
 	/**
+	 * How many entries matching these filters fall in each year ("2012" => n), or, given a year, in each of its months
+	 * ("05" => n): the bars of the year strip. Kept like count().
+	 *
+	 * @param string[] $kinds Kind slugs.
+	 * @param string[] $tags  Tag slugs.
+	 * @param string   $terms Words searched for, or none.
+	 * @param string   $year  A year to count by month, or none to count by year.
+	 * @param string   $day   A day of the year, or none.
+	 * @return array<string, int>
+	 */
+	public static function periods( array $kinds, array $tags, string $terms = '', string $year = '', string $day = '' ): array {
+		sort( $kinds );
+		sort( $tags );
+		$key = 'nop_wall_periods_' . md5( wp_json_encode( [ $kinds, $tags, $terms, $year, $day, (int) get_option( 'nop_wall_counts_version', 0 ) ] ) );
+		static $seen = [];
+		if ( isset( $seen[ $key ] ) ) {
+			return $seen[ $key ];
+		}
+		$kept   = self::kept( $kinds, $tags, $terms, $year, $day );
+		$cached = $kept ? get_transient( $key ) : false;
+		if ( is_array( $cached ) ) {
+			return $seen[ $key ] = $cached;
+		}
+		$ids     = ( new \WP_Query( self::args( $kinds, $tags, $terms, $year, $day ) + [ 'posts_per_page' => -1, 'no_found_rows' => true ] ) )->posts;
+		$periods = [];
+		if ( $ids ) {
+			global $wpdb;
+			// SUBSTRING rather than YEAR()/MONTH(), so it reads the same on MySQL and on Studio's SQLite.
+			$at   = '' === $year ? 1 : 6;
+			$len  = '' === $year ? 4 : 2;
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT SUBSTRING(post_date, %d, %d) AS period, COUNT(*) AS n FROM {$wpdb->posts}
+					WHERE ID IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')
+					GROUP BY period',
+					$at,
+					$len
+				)
+			);
+			foreach ( $rows as $row ) {
+				$periods[ (string) $row->period ] = (int) $row->n;
+			}
+			ksort( $periods );
+		}
+		if ( $kept ) {
+			set_transient( $key, $periods, DAY_IN_SECONDS );
+		}
+		return $seen[ $key ] = $periods;
+	}
+
+	/**
 	 * Whether a view's counts are kept: the plain views, with no search (any kinds, a closed set; or one real topic with
 	 * at most one kind). Anything more is free combination or free text from the address, and storing each would let
 	 * any visitor write rows at will.
 	 */
-	private static function kept( array $kinds, array $tags, string $terms ): bool {
+	private static function kept( array $kinds, array $tags, string $terms, string $when = '', string $day = '' ): bool {
 		if ( '' !== $terms || count( $tags ) > 1 ) {
 			return false;
+		}
+		// A date is a closed set too (a year, a month or a day of the year), but only on its own: with a topic, or both
+		// kinds of date at once, the combinations multiply.
+		if ( '' !== $when || '' !== $day ) {
+			return ! $tags && ( '' === $when || '' === $day ) && count( $kinds ) < 2;
 		}
 		return ! $tags || ( count( $kinds ) < 2 && get_term_by( 'slug', $tags[0], 'post_tag' ) );
 	}
 
 	/** The WP_Query arguments for Logbook entries of these kinds (none = every Logbook kind), with all these topics, matching this search. */
-	private static function args( array $kinds, array $tags, string $terms ): array {
+	private static function args( array $kinds, array $tags, string $terms, string $when = '', string $day = '' ): array {
 		$args = [
 			'post_type'              => 'post',
 			'post_status'            => 'publish',
@@ -264,6 +361,10 @@ final class Wall_Filters {
 		}
 		if ( '' !== $terms ) {
 			$args['s'] = $terms;
+		}
+		$date = self::date_query( $when, $day );
+		if ( $date ) {
+			$args['date_query'] = $date;
 		}
 		return $args;
 	}
@@ -288,7 +389,24 @@ final class Wall_Filters {
 			$term  = get_term_by( 'slug', $slug, 'post_tag' );
 			$out  .= $this->chip( '#' . ( $term ? $term->name : $slug ), self::url( [ 'tag' => implode( '+', array_diff( self::tags(), [ $slug ] ) ) ] ) );
 		}
+		if ( '' !== self::when() ) {
+			$out .= $this->chip( self::when_label( self::when() ), self::url( [ self::WHEN => '' ] ) );
+		}
+		if ( '' !== self::day() ) {
+			$out .= $this->chip( self::day_label( self::day() ), self::url( [ self::DAY => '' ] ) );
+		}
 		return $out;
+	}
+
+	/** "2012", or "May 2012" for a month. */
+	public static function when_label( string $when ): string {
+		return 7 === strlen( $when ) ? wp_date( 'F Y', (int) strtotime( $when . '-01 12:00 UTC' ), new \DateTimeZone( 'UTC' ) ) : $when;
+	}
+
+	/** "On 12 December": a day in every year. */
+	public static function day_label( string $day ): string {
+		/* translators: %s: a day of the year, e.g. "12 December" */
+		return sprintf( __( 'On %s', 'nop-indieweb' ), wp_date( 'j F', (int) strtotime( '2000-' . $day . ' 12:00 UTC' ), new \DateTimeZone( 'UTC' ) ) );
 	}
 
 	private function chip( string $label, string $href ): string {
@@ -325,13 +443,13 @@ final class Wall_Filters {
 				$p->set_attribute( 'value', self::search() );
 				$p->set_attribute( 'autocomplete', 'off' );
 				// With chips in the field, its placeholder says it takes more.
-				if ( self::kinds() || self::tags() || self::words() ) {
+				if ( self::kinds() || self::tags() || self::words() || '' !== self::when() || '' !== self::day() ) {
 					$p->set_attribute( 'placeholder', __( 'Add more…', 'nop-indieweb' ) );
 				}
 			}
 		}
 		$hidden = '';
-		foreach ( [ self::KIND => implode( ',', self::kinds() ), 'tag' => implode( '+', self::tags() ), self::WORDS => implode( ',', self::words() ) ] as $name => $value ) {
+		foreach ( [ self::KIND => implode( ',', self::kinds() ), 'tag' => implode( '+', self::tags() ), self::WORDS => implode( ',', self::words() ), self::WHEN => self::when(), self::DAY => self::day() ] as $name => $value ) {
 			if ( '' !== $value ) {
 				$hidden .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
 			}
@@ -438,7 +556,7 @@ final class Wall_Filters {
 			return $p->get_updated_html();
 		}
 		// Clear all: only when there is more than one thing to clear (one chip's own × does the job).
-		if ( count( self::kinds() ) + count( self::tags() ) + count( self::words() ) + ( '' !== self::search() ? 1 : 0 ) < 2 ) {
+		if ( count( self::kinds() ) + count( self::tags() ) + count( self::words() ) + ( '' !== self::search() ? 1 : 0 ) + ( '' !== self::when() ? 1 : 0 ) + ( '' !== self::day() ? 1 : 0 ) < 2 ) {
 			return '';
 		}
 		while ( $p->next_tag( [ 'tag_name' => 'a' ] ) ) {

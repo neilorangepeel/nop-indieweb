@@ -3,9 +3,25 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## Year strip + On this day (12 Dec 2026, local only)
+
+- **RESUME HERE:** new block `nop-indieweb/year-strip` (blocks/year-strip):
+  a bar per year, height = share of entries among the other filters; a year
+  opens its months (All years steps back); On this day = today in every year.
+  Filters in `Wall_Filters`: `?when=2012` / `?when=2012-05` and `?on=12-12`
+  (not `day`: core owns it). Kind and tag counts, chips, Clear all, search's
+  hidden fields and the cached counts all carry the date; new `periods()`
+  counts by year or month (SUBSTRING, works on SQLite and MySQL). browse.js:
+  strip links swap the wall in place. Orange Peel puts it in the drawer as
+  a "When" row. Checked locally: desktop, phone, months, click-through with
+  no reload, no JS errors; PHPStan clean, PHPUnit 86 OK. Not pushed.
+- **Next (filter plan, Orange Peel STRUCTURE.md):** split Tags into About and
+  Where, hide replies/reposts by default, From row; then the sentence summary
+  and entries linking back into the filters.
+
 ## Subject merge on dev (12 Dec 2026)
 
-- **RESUME HERE:** `bin/merge-subjects.php apply` run on dev, then
+- `bin/merge-subjects.php apply` run on dev, then
   `hashtags-to-tags.php apply` (289 posts gained 387 subject links), transients
   cleared, SG cache purged. Dev's tags: 1,580 → 60 (18 subjects, 23 places,
   19 unsorted). Re-run finds nothing. Backup of dev's term tables before it:

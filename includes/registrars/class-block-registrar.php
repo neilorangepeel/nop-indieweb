@@ -148,6 +148,7 @@ class Block_Registrar {
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/film-meta' );
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/rsvp-meta' );
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/film-card' );
+		register_block_type( NOP_INDIEWEB_DIR . 'blocks/year-strip' );
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/syndication-panel' );
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/exercise-type-icon' );
 		register_block_type( NOP_INDIEWEB_DIR . 'blocks/kind-icon' );
