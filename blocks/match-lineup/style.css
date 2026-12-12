@@ -65,11 +65,12 @@
 	pointer-events: none;
 }
 
+/* Each line an equal share of the half, the players at its top, so a line sits at the same height on both sides
+   whatever hangs under a name. */
 .nop-match-lineup__lines {
 	flex: 1;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
+	display: grid;
+	grid-auto-rows: 1fr;
 }
 
 /* The box in front of goal, drawn round the keeper's line so it always holds the keeper. */
@@ -97,6 +98,7 @@
 .nop-match-lineup__line > ul {
 	display: flex;
 	justify-content: space-evenly;
+	align-items: start;
 	padding: var(--wp--preset--spacing--20, 0.5rem);
 }
 
