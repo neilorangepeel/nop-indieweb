@@ -85,9 +85,10 @@ a.nop-match-timeline__minute:focus-visible {
 	object-fit: cover;
 }
 
-/* With room, a third column, as a spreadsheet: minute | what happened (the event's label, or who's talking) | the rest.
-   Every row shares the list's columns (subgrid), so each column is as wide as its widest cell and the gaps are even.
-   The wrappers step aside (display: contents) so the label and the author become cells of the row's grid. */
+/* With room, a third column, as a spreadsheet: minute | what happened (the event's label) | the rest. Every row shares
+   the list's columns (subgrid), so each column is as wide as its widest cell and the gaps are even. An event's wrapper
+   steps aside (display: contents) so its label becomes a cell; a take spans both columns and reads like a comment, the
+   author's face and name on the line with what they said. */
 @container (min-width: 36rem) {
 	.nop-match-timeline__take,
 	.nop-match-timeline__event {
@@ -95,30 +96,17 @@ a.nop-match-timeline__minute:focus-visible {
 		column-gap: var(--wp--preset--spacing--40, 2rem);
 	}
 
-	.nop-match-timeline__event > .nop-match-timeline__text,
-	.nop-match-timeline__body {
+	.nop-match-timeline__event > .nop-match-timeline__text {
 		display: contents;
+	}
+
+	.nop-match-timeline__body {
+		grid-column: 2 / -1;
 	}
 
 	.nop-match-timeline__label {
 		display: flex;
 		column-gap: 0.3em;
 		white-space: nowrap;
-	}
-
-	.nop-match-timeline__author + .nop-match-timeline__text,
-	.nop-match-timeline__author + .nop-match-timeline__text > :first-child {
-		display: block;
-	}
-
-	/* The avatar would set the cell's baseline and lift the name above the line; at the top of the row, the name
-	   (centred on a line's height) sits level with the minute and the words. */
-	.nop-match-timeline__author {
-		align-self: start;
-	}
-
-	/* The full-time line has no author: it runs across both columns. */
-	.nop-match-timeline__body > .nop-match-timeline__text:first-child {
-		grid-column: 2 / -1;
 	}
 }
