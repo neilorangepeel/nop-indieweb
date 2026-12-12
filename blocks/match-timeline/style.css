@@ -161,11 +161,6 @@ a.nop-match-timeline__minute:focus-visible {
 		padding-inline: 0 calc(var(--wp--preset--spacing--40, 1.5rem) / 2);
 	}
 
-	/* The full-time line has no author: it runs across both columns. */
-	.nop-match-timeline__take.is-automated .nop-match-timeline__body {
-		grid-column: 2 / -1;
-	}
-
 	/* Gridlines between the columns, the full height of each row, in the rows' own hairline: drawn from the minute (every
 	   row has one) and from the words' cell, each line run long and clipped to its row. */
 	.nop-match-timeline > li {
@@ -174,13 +169,13 @@ a.nop-match-timeline__minute:focus-visible {
 
 	.nop-match-timeline__minute,
 	.nop-match-timeline__detail,
-	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body {
+	.nop-match-timeline__body {
 		position: relative;
 	}
 
 	.nop-match-timeline__minute::after,
 	.nop-match-timeline__detail::before,
-	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
+	.nop-match-timeline__body::before {
 		content: "";
 		position: absolute;
 		inset-block: -100vmax;
@@ -194,7 +189,7 @@ a.nop-match-timeline__minute:focus-visible {
 	}
 
 	.nop-match-timeline__detail::before,
-	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
+	.nop-match-timeline__body::before {
 		inset-inline-end: 100%;
 	}
 
