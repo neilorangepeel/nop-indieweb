@@ -150,6 +150,38 @@ a.nop-match-timeline__minute:focus-visible {
 		grid-column: 2 / -1;
 	}
 
+	/* Gridlines between the columns, the full height of each row, in the rows' own hairline: drawn from the minute (every
+	   row has one) and from the words' cell, each line run long and clipped to its row. */
+	.nop-match-timeline > li {
+		overflow: clip;
+	}
+
+	.nop-match-timeline__minute,
+	.nop-match-timeline__detail,
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body {
+		position: relative;
+	}
+
+	.nop-match-timeline__minute::after,
+	.nop-match-timeline__detail::before,
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
+		content: "";
+		position: absolute;
+		inset-block: -100vmax;
+		inline-size: var(--wp--custom--line, 1px);
+		background: color-mix(in srgb, currentColor 25%, transparent);
+		pointer-events: none;
+	}
+
+	.nop-match-timeline__minute::after {
+		inset-inline-start: calc(100% + var(--wp--preset--spacing--40, 2rem) / 2);
+	}
+
+	.nop-match-timeline__detail::before,
+	.nop-match-timeline__take:not(.is-automated) .nop-match-timeline__body::before {
+		inset-inline-end: calc(100% + var(--wp--preset--spacing--40, 2rem) / 2);
+	}
+
 	/* Each label centred across its column, as a spreadsheet centres a short code. */
 	.nop-match-timeline__label {
 		display: flex;
