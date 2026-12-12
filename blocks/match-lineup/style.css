@@ -1,0 +1,177 @@
+/* Structure only: a pitch drawn in the ink (currentColor), so it follows whatever ground the theme puts it on. Halfway
+   line between the two sides, a centre circle, a box at each end; each formation line a row of players spread evenly
+   across, each player a shirt number over a surname with any marks beside. Card colours are tokens (blocks-shared.css,
+   --nop-card-yellow / --nop-card-red) a theme can set. */
+.nop-match-lineup {
+	margin: 0;
+}
+
+.nop-match-lineup__pitch {
+	position: relative;
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+/* The centre circle, on the halfway line (the home side's bottom edge). */
+.nop-match-lineup__pitch::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	width: 6em;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.nop-match-lineup__team {
+	position: relative;
+	padding: var(--wp--preset--spacing--20, 0.5rem) var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__team.is-home {
+	border-block-end: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* The box in front of each goal. */
+.nop-match-lineup__team::before {
+	content: "";
+	position: absolute;
+	inset-inline: 30%;
+	height: 3.5em;
+	border: var(--wp--custom--line, 1px) solid color-mix(in srgb, currentColor 40%, transparent);
+	pointer-events: none;
+}
+
+.nop-match-lineup__team.is-home::before {
+	inset-block-start: 0;
+	border-block-start: 0;
+}
+
+.nop-match-lineup__team.is-away::before {
+	inset-block-end: 0;
+	border-block-end: 0;
+}
+
+.nop-match-lineup__label {
+	position: absolute;
+	inset-inline-start: var(--wp--preset--spacing--20, 0.5rem);
+	margin: 0;
+	font-weight: 700;
+}
+
+.nop-match-lineup__team.is-home .nop-match-lineup__label {
+	inset-block-start: var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__team.is-away .nop-match-lineup__label {
+	inset-block-end: var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__lines,
+.nop-match-lineup__line > ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.nop-match-lineup__line > ul {
+	display: flex;
+	justify-content: space-evenly;
+	padding-block: var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__player {
+	position: relative;
+	z-index: 1; /* Above the pitch markings. */
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+	text-align: center;
+	line-height: 1.2;
+}
+
+.nop-match-lineup__number {
+	display: grid;
+	place-items: center;
+	width: 2em;
+	aspect-ratio: 1;
+	margin-block-end: 0.2em;
+	border: var(--wp--custom--line, 1px) solid currentColor;
+	border-radius: 50%;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+}
+
+/* The away shirts filled, so the two sides part at a glance. */
+.nop-match-lineup__team.is-away .nop-match-lineup__number {
+	background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.nop-match-lineup__name {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	font-size: 0.875em;
+}
+
+.nop-match-lineup__marks {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25em;
+	margin-block-start: 0.15em;
+	font-size: 0.75em;
+}
+
+.nop-match-lineup__mark.is-goal,
+.nop-match-lineup__mark.is-own-goal {
+	width: 0.8em;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.nop-match-lineup__mark.is-own-goal {
+	background: transparent;
+	border: var(--wp--custom--line, 1px) solid currentColor;
+}
+
+.nop-match-lineup__mark.is-yellow,
+.nop-match-lineup__mark.is-red {
+	width: 0.6em;
+	height: 0.85em;
+	border: var(--wp--custom--line, 1px) solid currentColor;
+	border-radius: 0.1em;
+}
+
+.nop-match-lineup__mark.is-yellow {
+	background: var(--nop-card-yellow);
+}
+
+.nop-match-lineup__mark.is-red {
+	background: var(--nop-card-red);
+}
+
+.nop-match-lineup__mark.is-off {
+	font-variant-numeric: tabular-nums;
+}
+
+.nop-match-lineup__bench {
+	margin-block-start: var(--wp--preset--spacing--20, 0.5rem);
+}
+
+.nop-match-lineup__subs {
+	margin: 0;
+}
+
+/* In the "on:" line a sub's marks follow the name, so the off-arrow of the man they replaced isn't repeated. */
+.nop-match-lineup__marks.is-inline {
+	display: inline-flex;
+	margin-inline-start: 0.3em;
+	vertical-align: middle;
+}

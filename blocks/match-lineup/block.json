@@ -1,0 +1,52 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "nop-indieweb/match-lineup",
+	"title": "Match Line-ups",
+	"description": "A Match post's line-ups on a pitch: each side's formation, shirt numbers and names, with goals, cards and subs marked as they happen. Renders nothing until ESPN has the line-ups, or on any other post.",
+	"category": "nop-indieweb-meta",
+	"icon": "groups",
+	"keywords": [
+		"match",
+		"football",
+		"line-up",
+		"formation",
+		"pitch"
+	],
+	"editorScript": "file:./editor.js",
+	"style": [
+		"file:./style.css",
+		"nop-blocks-shared"
+	],
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"html": false,
+		"align": false,
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
+		"color": {
+			"text": true,
+			"background": true,
+			"link": true,
+			"__experimentalDefaultControls": {
+				"text": true
+			}
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": {
+			"clientNavigation": true
+		}
+	}
+}

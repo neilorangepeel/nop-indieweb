@@ -38,6 +38,10 @@
 	--nop-star-on:  #f59f00;
 	--nop-star-off: color-mix(in srgb, currentColor 25%, transparent);
 
+	/* A football booking and sending-off (Match Line-ups). */
+	--nop-card-yellow: hsl(48 95% 55%);
+	--nop-card-red:    hsl(2 78% 52%);
+
 	/* Neutrals follow the theme: greys are the text's own colour, thinned, so
 	   they stay right on any surface (light, dark, a coloured section); ink and
 	   paper are the palette's contrast and base where a theme names them. */

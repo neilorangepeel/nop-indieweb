@@ -376,6 +376,14 @@ class Registry {
 				'label'       => __( 'ESPN league', 'nop-indieweb' ),
 				'description' => 'Match post: ESPN\'s league slug for the game, e.g. eng.2 (Championship), which every sync reads.',
 			] ),
+			'nop_indieweb_match_lineups'     => [
+				'type'          => 'object',
+				'single'        => true,
+				'auth_callback' => fn() => current_user_can( 'edit_posts' ),
+				'label'         => __( 'Line-ups', 'nop-indieweb' ),
+				'description'   => 'Match post: each side\'s formation and players from ESPN (Match_Lineup), for the pitch.',
+				'show_in_rest'  => false,
+			],
 			'nop_indieweb_match_events'      => [
 				'type'          => 'array',
 				'single'        => true,

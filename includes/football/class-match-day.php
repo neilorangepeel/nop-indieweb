@@ -131,6 +131,11 @@ class Match_Day {
 			update_post_meta( $match_id, 'nop_indieweb_match_status', 'ft' );
 		}
 		update_post_meta( $match_id, 'nop_indieweb_match_events', $events );
+		// The line-ups, once ESPN has them (about an hour before kick-off).
+		$lineups = Match_Lineup::from_espn( (array) ( $summary['rosters'] ?? [] ) );
+		if ( $lineups ) {
+			update_post_meta( $match_id, 'nop_indieweb_match_lineups', $lineups );
+		}
 	}
 
 	/**

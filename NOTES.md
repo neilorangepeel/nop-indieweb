@@ -48,6 +48,19 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   Also `match_score_mid` ("1–3" or "v") and `match_scorers_*_list` (one
   scorer a line, "T. Small (59′)", from `Match_Events::scorers( $e, true )`,
   tested) for the three-cell scoreboard.
+  **Formation pitch (same day):** new block `nop-indieweb/match-lineup`.
+  Sync stores ESPN's `rosters` as `nop_indieweb_match_lineups` (per side:
+  formation + players {place, jersey, name, position, starter}) via
+  `Match_Lineup::from_espn()`. `Match_Lineup::lines()` lays starters out from
+  ESPN's Opta-style formation places (table `PLACES`, checked for 4-2-3-1 and
+  3-4-2-1 on 12 Dec), else from positions (G, CD-L, RB, AM-R…). `marks()`
+  reads goals, cards and subs from the stored events. One pitch: home at the
+  top attacking down, away from the bottom; ball per goal, card, ↓minute off;
+  an "on:" line per side under it (subs carry their marks there). Card
+  colours: tokens `--nop-card-yellow` / `--nop-card-red`. Tests in
+  MatchLineupTest.php. **Open:** add `PLACES` rows as new formations show up
+  (4-4-2, 4-3-3, 3-5-2…; the fallback works but may order a line oddly);
+  line-ups appear on ESPN about an hour before kick-off.
   **Open:** which side ESPN files an own goal under (assumed the player's
   team, as before); check on the first one. **Next:** push to dev, then the
   release (wp-deploy), then watch a real match thread on live.
