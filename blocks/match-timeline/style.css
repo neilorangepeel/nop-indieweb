@@ -63,12 +63,12 @@ a.nop-match-timeline__minute:focus-visible {
 	width: 1em;
 	height: 1em;
 	margin-inline-end: 0.15em;
-	vertical-align: -0.15em; /* The icons sit on the text's line; words in the shorthand ("Subs") stay on the baseline. */
+	vertical-align: calc((1cap - 1em) / 2); /* Centred on the capitals and figures; words ("Subs") keep the baseline. */
 }
 
 .nop-match-timeline__card {
 	display: inline-block;
-	vertical-align: -0.1em;
+	vertical-align: calc((1cap - 0.9em) / 2);
 	width: 0.65em;
 	height: 0.9em;
 	border: var(--wp--custom--line, 1px) solid currentColor;
@@ -150,8 +150,11 @@ a.nop-match-timeline__minute:focus-visible {
 		grid-column: 2 / -1;
 	}
 
+	/* Each label centred across its column, as a spreadsheet centres a short code. */
 	.nop-match-timeline__label {
 		display: flex;
+		align-items: baseline;
+		justify-content: center;
 		column-gap: 0.3em;
 		white-space: nowrap;
 	}
