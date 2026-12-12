@@ -210,3 +210,32 @@ a.nop-match-timeline__minute:focus-visible {
 		white-space: nowrap;
 	}
 }
+
+/* Key moments: the goals and cards in one wrapping line, each minute, mark and player. */
+.nop-match-timeline.is-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 1.25em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 0;
+}
+
+.nop-match-timeline__moment {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	white-space: nowrap;
+}
+
+.nop-match-timeline.is-key .nop-match-timeline__minute {
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.nop-match-timeline.is-key :is(.nop-match-timeline__minute, .nop-match-timeline__short)::after {
+	content: none;
+}

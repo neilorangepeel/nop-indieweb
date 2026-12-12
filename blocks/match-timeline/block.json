@@ -3,27 +3,43 @@
 	"apiVersion": 3,
 	"name": "nop-indieweb/match-timeline",
 	"title": "Match Timeline",
-	"description": "A Match post's takes and its automated events (goals, cards, subs, VAR) in minute order. Renders nothing on any other post.",
+	"description": "A Match post's takes and its automated events (goals, cards, subs, VAR) in minute order; or, with keyMoments, just the goals and cards in one compact line. Renders nothing on any other post.",
 	"category": "nop-indieweb-meta",
 	"icon": "list-view",
-	"keywords": [ "match", "football", "takes", "live", "timeline" ],
+	"keywords": [
+		"match",
+		"football",
+		"takes",
+		"live",
+		"timeline"
+	],
 	"editorScript": "file:./editor.js",
-	"style": [ "file:./style.css", "nop-blocks-shared" ],
+	"style": [
+		"file:./style.css",
+		"nop-blocks-shared"
+	],
 	"render": "file:./render.php",
-	"usesContext": [ "postId", "postType" ],
+	"usesContext": [
+		"postId",
+		"postType"
+	],
 	"supports": {
 		"html": false,
 		"align": false,
 		"typography": {
 			"fontSize": true,
 			"lineHeight": true,
-			"__experimentalDefaultControls": { "fontSize": true }
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
 		},
 		"color": {
 			"text": true,
 			"background": true,
 			"link": true,
-			"__experimentalDefaultControls": { "text": true }
+			"__experimentalDefaultControls": {
+				"text": true
+			}
 		},
 		"spacing": {
 			"margin": true,
@@ -31,6 +47,12 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		}
+	},
+	"attributes": {
+		"keyMoments": {
+			"type": "boolean",
+			"default": false
 		}
 	}
 }
