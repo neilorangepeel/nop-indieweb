@@ -466,6 +466,11 @@ const { state, actions } = store( 'nop-indieweb/browse', {
 		get entryRole() {
 			return state.entryOpen ? 'dialog' : null;
 		},
+		// aria-modal only while the entry is a dialog: an aria-* bind writes false as "false", and aria-modal on an
+		// entry's own page (a main, not a dialog) is an error, so closed it is no attribute at all.
+		get entryModal() {
+			return state.entryOpen ? true : null;
+		},
 		get hasPrevious() {
 			return !! neighbour( -1 );
 		},

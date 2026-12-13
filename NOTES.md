@@ -8,6 +8,8 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 - `match_dateline` field (Entry_Fields): "Deepdale · Sat 12 Dec · KO 12:30", for the theme's
   newspaper dateline on the match timeline's head. `match_kicker` is now the competition
   alone, by its proper name (EFL Championship, EFL League One, FA Cup, Carabao Cup).
+- Browse: `<main>` bound aria-modal to `state.entryModal` (true or no attribute), not
+  `state.entryOpen`: a closed entry wrote aria-modal="false" on a single page's main (axe critical).
 - Match Lineup labels use `match_*_short` (Preston, Boro), falling back to the ESPN code.
 - Match Timeline adds a half-time row (`is-half-time`), set as the full-time row (HT, blank label, bold "Half-time score: …") once
   `match_ht_score` is set, in "all" and "events", not key moments; sorts before HT takes.

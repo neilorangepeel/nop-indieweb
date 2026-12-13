@@ -180,7 +180,7 @@ final class Browse {
 		$p->set_attribute( 'data-wp-router-region', wp_json_encode( [ 'id' => 'nop-indieweb/entry', 'attachTo' => 'body' ], JSON_UNESCAPED_SLASHES ) );
 		$p->set_attribute( 'aria-label', get_the_title() );
 		$p->set_attribute( 'data-wp-bind--role', 'state.entryRole' );
-		$p->set_attribute( 'data-wp-bind--aria-modal', 'state.entryOpen' );
+		$p->set_attribute( 'data-wp-bind--aria-modal', 'state.entryModal' );
 		$p->set_attribute( 'data-wp-on--click', 'actions.entryLink' );
 		$kinds = get_the_terms( (int) get_the_ID(), Kind_Taxonomy::TAXONOMY );
 		if ( $kinds && ! is_wp_error( $kinds ) ) {
