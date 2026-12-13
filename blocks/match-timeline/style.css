@@ -55,8 +55,10 @@ a.nop-match-timeline__minute:focus-visible {
 	margin-bottom: 0;
 }
 
-/* Every event leads with a bold label (a ball and "0–1", a card, "Subs"); the full-time take is bold: the site's own word. */
+/* Every event leads with a bold label (a ball and "0–1", a card, "Subs"); the half- and full-time rows are bold: the
+   site's own word. */
 .nop-match-timeline__label,
+.nop-match-timeline__event.is-half-time .nop-match-timeline__text,
 .nop-match-timeline__take.is-automated .nop-match-timeline__text {
 	font-weight: 700;
 }
