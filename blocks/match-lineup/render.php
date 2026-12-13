@@ -70,7 +70,8 @@ $nop_player = static function ( array $p ) use ( $nop_marks, $nop_icons ): strin
 $nop_html = '';
 foreach ( [ 'home', 'away' ] as $nop_side ) {
 	$nop_team = $nop_lineups[ $nop_side ];
-	$nop_code = (string) Entry_Fields::value( 'match_' . $nop_side . '_code', $nop_match_id );
+	// The side's short name, as the scoreboard sets it (Preston, Boro), its ESPN code where there is none.
+	$nop_code = (string) Entry_Fields::value( 'match_' . $nop_side . '_short', $nop_match_id ) ?: (string) Entry_Fields::value( 'match_' . $nop_side . '_code', $nop_match_id );
 	// Who came on, in the order they did.
 	$nop_on = [];
 	foreach ( (array) ( $nop_team['players'] ?? [] ) as $nop_p ) {

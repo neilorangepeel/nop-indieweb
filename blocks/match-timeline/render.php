@@ -185,6 +185,21 @@ foreach ( 'takes' === $nop_show ? [] : $nop_merged as $nop_event ) {
 	];
 }
 
+// Half-time, as a paper breaks its report at the interval: a row of its own, HT with the score at the break, once the
+// score is known; a theme can rule it off (is-half-time).
+$nop_ht = (string) get_post_meta( $nop_match_id, 'nop_indieweb_match_ht_score', true );
+if ( ! $nop_key && 'takes' !== $nop_show && '' !== $nop_ht ) {
+	$nop_rows[] = [
+		'key'  => Match_Events::sort_key( 'HT' ) - 0.001, // After the first half's stoppage time, before any take posted at HT.
+		'html' => sprintf(
+			'<li class="nop-match-timeline__event is-half-time"><span class="nop-match-timeline__minute">%1$s</span><p class="nop-match-timeline__text"><strong class="nop-match-timeline__label"><span class="screen-reader-text">%2$s</span><span class="nop-match-timeline__score">%3$s</span></strong> <span class="nop-match-timeline__detail">%2$s</span></p></li>',
+			esc_html_x( 'HT', 'half-time, shorthand', 'nop-indieweb' ),
+			esc_html__( 'Half-time', 'nop-indieweb' ),
+			esc_html( $nop_ht )
+		),
+	];
+}
+
 if ( ! $nop_rows ) {
 	return;
 }

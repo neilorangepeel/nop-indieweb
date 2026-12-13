@@ -6,8 +6,11 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 ## Short names from ESPN (13 Dec 2026, local only)
 
 - `match_dateline` field (Entry_Fields): "Deepdale · Sat 12 Dec · KO 12:30", for the theme's
-  newspaper dateline on the match timeline's head. The kicker above the scoreboard still
-  carries venue and date too; the theme may trim one (asked Neil).
+  newspaper dateline on the match timeline's head. `match_kicker` is now the competition
+  alone ("Championship"); where and when are the dateline's.
+- Match Lineup labels use `match_*_short` (Preston, Boro), falling back to the ESPN code.
+- Match Timeline adds a half-time row (`is-half-time`: HT, the HT score, "Half-time") once
+  `match_ht_score` is set, in "all" and "events", not key moments; sorts before HT takes.
 
 - Match sync and create now store ESPN's `team.shortDisplayName` as
   `nop_indieweb_match_home_espn_short` / `_away_espn_short` ("Preston", "Boro",

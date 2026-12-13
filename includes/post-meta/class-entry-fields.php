@@ -295,13 +295,9 @@ final class Entry_Fields {
 				$ground                    = '' !== $f['match_venue'] ? get_posts( [ 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'nop_indieweb_ground', 'meta_value' => $f['match_venue'], 'no_found_rows' => true ] ) : []; // phpcs:ignore WordPress.DB.SlowDBQuery -- one indexed key, single row.
 				$f['match_ground_url']     = $ground ? (string) wp_get_attachment_image_url( (int) $ground[0], 'full' ) : '';
 				$f['match_ground_credit']  = $ground ? (string) wp_get_attachment_caption( (int) $ground[0] ) : '';
-				// The scoreboard's kicker, as a programme sets it: "Championship · Deepdale · Sat 12 Dec, 12:30" (ESPN's
-				// "English League Championship" read short).
-				$f['match_kicker']      = implode( ' · ', array_filter( [
-					(string) preg_replace( '/^English (League )?/', '', self::meta( $post_id, 'match_competition' ) ),
-					self::meta( $post_id, 'match_venue' ),
-					$kickoff ? (string) wp_date( 'D j M, H:i', $kickoff ) : '',
-				] ) );
+				// The scoreboard's kicker: the competition alone, "Championship" (ESPN's "English League Championship" read
+				// short); where and when are the dateline's (match_dateline).
+				$f['match_kicker']      = (string) preg_replace( '/^English (League )?/', '', self::meta( $post_id, 'match_competition' ) );
 				// A newspaper report's dateline: "Deepdale · Sat 12 Dec · KO 12:30".
 				$f['match_dateline']    = implode( ' · ', array_filter( [
 					self::meta( $post_id, 'match_venue' ),
