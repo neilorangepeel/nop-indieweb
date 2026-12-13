@@ -36,7 +36,7 @@ final class Entry_Fields {
 		'camera_line', 'camera_name',
 		'camera_type', 'camera_format', 'camera_mount', 'camera_year', 'camera_owned', 'camera_image_credit', 'camera_photos_label', 'camera_photos_url',
 		'match_score_line', 'match_result', 'match_kickoff', 'match_competition', 'match_takes',
-		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_scorers_home', 'match_scorers_away', 'match_scorers_home_list', 'match_scorers_away_list',
+		'match_home_short', 'match_away_short', 'match_home_goals', 'match_away_goals', 'match_kicker', 'match_status_line', 'match_ht', 'match_venue', 'match_dateline', 'match_scorers_home', 'match_scorers_away', 'match_scorers_home_list', 'match_scorers_away_list',
 		'match_home_code', 'match_away_code', 'match_scoreline', 'match_score_mid', 'match_ground_url', 'match_ground_credit',
 	];
 
@@ -301,6 +301,13 @@ final class Entry_Fields {
 					(string) preg_replace( '/^English (League )?/', '', self::meta( $post_id, 'match_competition' ) ),
 					self::meta( $post_id, 'match_venue' ),
 					$kickoff ? (string) wp_date( 'D j M, H:i', $kickoff ) : '',
+				] ) );
+				// A newspaper report's dateline: "Deepdale · Sat 12 Dec · KO 12:30".
+				$f['match_dateline']    = implode( ' · ', array_filter( [
+					self::meta( $post_id, 'match_venue' ),
+					$kickoff ? (string) wp_date( 'D j M', $kickoff ) : '',
+					/* translators: %s: kick-off time, e.g. 15:00 */
+					$kickoff ? sprintf( __( 'KO %s', 'nop-indieweb' ), wp_date( 'H:i', $kickoff ) ) : '',
 				] ) );
 				// The foot carries the facts too: "Full time · Half-time 0–1 · Racecourse Ground · KO 19:45".
 				$f['match_status_line'] = implode( ' · ', array_filter( [
