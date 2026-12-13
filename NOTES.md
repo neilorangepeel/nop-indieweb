@@ -3,6 +3,14 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+
+## To do: Boro highlights (Neil, 13 Dec)
+
+- Once Boro's official YouTube channel posts a match's highlights, add the video to the match post
+  automatically. Likely: the channel's public RSS feed (youtube.com/feeds/videos.xml?channel_id=…,
+  no API key), checked by a scheduled job for a day or two after full time, matching the title on
+  the opponent's name; store the video URL as match meta and let the theme show it (core embed).
+
 ## Match card on /post (13 Dec 2026, local only)
 
 - /post shows a match card above the kind strip, filled from `GET nop-indieweb/v1/match`
