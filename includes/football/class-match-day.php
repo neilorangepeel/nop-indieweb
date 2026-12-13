@@ -122,7 +122,7 @@ class Match_Day {
 		$events = Match_Events::from_espn( (array) ( $summary['keyEvents'] ?? [] ), $fixture['home_id'] );
 		$venue  = (string) ( $summary['gameInfo']['venue']['fullName'] ?? $fixture['venue'] );
 		$ht     = ( (int) ( $game['status']['period'] ?? 0 ) >= 2 || $fixture['finished'] ) ? Match_Events::half_time( $events ) : '';
-		foreach ( [ 'score' => $fixture['score'], 'ht_score' => $ht, 'venue' => $venue, 'home_code' => $fixture['home_code'], 'away_code' => $fixture['away_code'], 'home_colours' => $fixture['home_colours'], 'away_colours' => $fixture['away_colours'] ] as $key => $value ) {
+		foreach ( [ 'score' => $fixture['score'], 'ht_score' => $ht, 'venue' => $venue, 'home_code' => $fixture['home_code'], 'away_code' => $fixture['away_code'], 'home_espn_short' => $fixture['home_short'], 'away_espn_short' => $fixture['away_short'], 'home_colours' => $fixture['home_colours'], 'away_colours' => $fixture['away_colours'] ] as $key => $value ) {
 			if ( '' !== $value ) {
 				update_post_meta( $match_id, 'nop_indieweb_match_' . $key, $value );
 			}
@@ -271,6 +271,8 @@ class Match_Day {
 				'nop_indieweb_match_league'      => $fixture['league'],
 				'nop_indieweb_match_home_code'   => $fixture['home_code'],
 				'nop_indieweb_match_away_code'   => $fixture['away_code'],
+				'nop_indieweb_match_home_espn_short' => $fixture['home_short'],
+				'nop_indieweb_match_away_espn_short' => $fixture['away_short'],
 				'nop_indieweb_match_home_colours' => $fixture['home_colours'],
 				'nop_indieweb_match_away_colours' => $fixture['away_colours'],
 				'nop_indieweb_match_status'      => 'live',
@@ -289,7 +291,7 @@ class Match_Day {
 	 * The team's fixture on the (UK) day of a moment, from the scoreboard of each competition it might play in. Cached
 	 * for half an hour, a day without one included, so a run of #UTB notes on a free day costs one look.
 	 *
-	 * @return array{id:int,league:string,home:string,away:string,home_id:string,home_code:string,away_code:string,home_colours:string,away_colours:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
+	 * @return array{id:int,league:string,home:string,away:string,home_id:string,home_code:string,away_code:string,home_short:string,away_short:string,home_colours:string,away_colours:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
 	 */
 	public static function fixture_on( int $time ): ?array {
 		$day    = ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( new \DateTimeZone( 'Europe/London' ) )->format( 'Ymd' );
@@ -331,7 +333,7 @@ class Match_Day {
 	 * @param array<mixed> $game        The competition: id, date, competitors, status, venue.
 	 * @param string       $league      ESPN's league slug, e.g. eng.2, which the summary needs.
 	 * @param string       $competition The league's name.
-	 * @return array{id:int,league:string,home:string,away:string,home_id:string,home_code:string,away_code:string,home_colours:string,away_colours:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
+	 * @return array{id:int,league:string,home:string,away:string,home_id:string,home_code:string,away_code:string,home_short:string,away_short:string,home_colours:string,away_colours:string,kickoff:int,competition:string,venue:string,score:string,finished:bool}|null
 	 */
 	private static function fixture_from_espn( array $game, string $league, string $competition ): ?array {
 		$kickoff = strtotime( (string) ( $game['date'] ?? '' ) );
@@ -353,6 +355,8 @@ class Match_Day {
 			'home_id'     => (string) ( $sides['home']['id'] ?? '' ),
 			'home_code'   => (string) ( $sides['home']['team']['abbreviation'] ?? '' ),
 			'away_code'   => (string) ( $sides['away']['team']['abbreviation'] ?? '' ),
+			'home_short'  => (string) ( $sides['home']['team']['shortDisplayName'] ?? '' ),
+			'away_short'  => (string) ( $sides['away']['team']['shortDisplayName'] ?? '' ),
 			'home_colours' => self::colours( $sides['home']['team'] ?? [] ),
 			'away_colours' => self::colours( $sides['away']['team'] ?? [] ),
 			'kickoff'     => $kickoff,

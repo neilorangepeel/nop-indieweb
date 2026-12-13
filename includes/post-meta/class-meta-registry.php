@@ -356,6 +356,14 @@ class Registry {
 				'label'       => __( 'Away team, short', 'nop-indieweb' ),
 				'description' => 'Match post: the away team\'s short name for the scorecard. Empty: worked out from the name.',
 			] ),
+			'nop_indieweb_match_home_espn_short' => array_merge( $string, [
+				'label'       => __( 'Home team, ESPN short', 'nop-indieweb' ),
+				'description' => 'Match post: the home side\'s short name from ESPN ("Preston"), used when neither the match nor the short-names list sets one.',
+			] ),
+			'nop_indieweb_match_away_espn_short' => array_merge( $string, [
+				'label'       => __( 'Away team, ESPN short', 'nop-indieweb' ),
+				'description' => 'Match post: the away side\'s short name from ESPN.',
+			] ),
 			'nop_indieweb_match_competition' => array_merge( $string, [
 				'label'       => __( 'Competition', 'nop-indieweb' ),
 				'description' => 'Match post: the league or cup.',

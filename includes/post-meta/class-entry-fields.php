@@ -267,12 +267,14 @@ final class Entry_Fields {
 				$takes                  = count( \NOP\IndieWeb\Football\Match_Day::takes( $post_id ) );
 				/* translators: %d: number of takes posted during the match */
 				$f['match_takes']       = $takes ? sprintf( _n( '%d take', '%d takes', $takes, 'nop-indieweb' ), $takes ) : '';
-				// The scorecard: each side's short name ("Boro": one set on the match wins, else the list and rule in
-				// Match_Clock::short_name()) and goals, '' for the goals before a score is known.
+				// The scorecard: each side's short name and goals, '' for the goals before a score is known. The name: one set
+				// on the match wins, else the list (Neil's own: Boro, Forest), else ESPN's short name (Preston, Accrington),
+				// else the rule in Match_Clock::short_name().
 				$short                  = (array) apply_filters( 'nop_indieweb_match_short_names', \NOP\IndieWeb\Football\Match_Clock::SHORT_NAMES );
 				$goals                  = '' !== $score ? explode( '–', $score ) : [];
-				$f['match_home_short']  = self::meta( $post_id, 'match_home_short' ) ?: \NOP\IndieWeb\Football\Match_Clock::short_name( $home, $short );
-				$f['match_away_short']  = self::meta( $post_id, 'match_away_short' ) ?: \NOP\IndieWeb\Football\Match_Clock::short_name( $away, $short );
+				$name_short             = fn( string $name, string $side ) => (string) ( self::meta( $post_id, 'match_' . $side . '_short' ) ?: ( $short[ $name ] ?? ( self::meta( $post_id, 'match_' . $side . '_espn_short' ) ?: \NOP\IndieWeb\Football\Match_Clock::short_name( $name, $short ) ) ) );
+				$f['match_home_short']  = $name_short( $home, 'home' );
+				$f['match_away_short']  = $name_short( $away, 'away' );
 				// The one-line scoreboard, as a results ticker sets it: "PNE 1–3 BORO" (or "PNE v BORO" before a score).
 				// Each side's code: the list (filter `nop_indieweb_match_codes`; Boro is BORO, not ESPN's MID) wins,
 				// then ESPN's three letters stored on the match, then the short name's first three.

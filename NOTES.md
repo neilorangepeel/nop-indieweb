@@ -3,6 +3,21 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## Short names from ESPN (13 Dec 2026, local only)
+
+- Match sync and create now store ESPN's `team.shortDisplayName` as
+  `nop_indieweb_match_home_espn_short` / `_away_espn_short` ("Preston", "Boro",
+  "Accrington", "Crewe", "Spurs"). `match_*_short` order: set on the match, else the
+  `nop_indieweb_match_short_names` list (Neil's own: Boro, Forest…), else ESPN's, else
+  `Match_Clock::short_name()`. Why: Orange Peel's print scoreboard sizes the type off the
+  longer name; measured over all 92 clubs (13 Dec), ESPN's names top out at
+  "Fleetwood Town 3" 6.7em (the rule's worst was "Accrington Stanley 3" 8.1em); every
+  Championship and PL name fits in 5.9em. ESPN quirks the list could override:
+  "C Palace", "Nottm Forest" (already Forest), "Sheffield Wed", "Oxford Utd",
+  "Bristol City", "York City". Local #5076 synced. PHPUnit 95 OK, PHPStan clean.
+  Older match posts get the names on their next sync. The list's Preston entry is now
+  redundant (kept).
+
 ## Match data from ESPN (12 Dec 2026, local only)
 
 - **RESUME HERE:** API-Football dropped: its free plan covers only the
