@@ -3,6 +3,26 @@
 Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
+## Match card on /post (13 Dec 2026, local only)
+
+- /post shows a match card above the kind strip, filled from `GET nop-indieweb/v1/match`
+  (`Match_Day::card()`, publish_posts only), asked again every 60s while the page is visible.
+  States: `live` (a match post is open: score, minute, last 3 events, your takes with Edit
+  links), `today` (within the hour before kick-off, no match post yet: the first note
+  starts it, as before), `next` (next game + countdown, from ESPN's
+  `{league}/teams/369/schedule?fixture=true`, cached 6h; team id filter
+  `nop_indieweb_match_team_id`), `none` (card hidden).
+- A note posted while the card is live/today (box ticked) adds #UTB and sends `nop-match`
+  + `nop-match-minute` (the live minute, or one typed/tapped: HT, FT, 72). `from_composer()`
+  on `nop_indieweb_post_created` ties it explicitly, so a take sent late from the offline
+  queue still joins its match with the minute it was written. A typed "67'" in the text still wins.
+- sync() now stores ESPN's clock (`nop_indieweb_match_clock`, value + when); the card
+  uses it while under 3 minutes old, else the clock guess.
+- Checked: smoke test 8/8, unit 12/12, PHPUnit 95 OK, PHPStan clean, mocked post payload
+  correct. Local test post #5109 (a card test take on #5076): delete with the others.
+- Next: Neil to try it on a real match (Boro v Portsmouth, Sat 19 Dec 15:00). Not built:
+  quick-start text ("Goal!"), a "Start match" button outside the window.
+
 ## Short names from ESPN (13 Dec 2026, local only)
 
 - `match_dateline` field (Entry_Fields): "Deepdale · Sat 12 Dec · KO 12:30", for the theme's

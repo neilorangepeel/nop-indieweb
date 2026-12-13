@@ -353,6 +353,33 @@ class Posting_Page {
 			'%s character' => __( '%s character', 'nop-indieweb' ),
 			/* translators: %s: a number, name or time filled in by the composer */
 			'%s characters' => __( '%s characters', 'nop-indieweb' ),
+			// The match card.
+			'Goal' => __( 'Goal', 'nop-indieweb' ),
+			'Own goal' => __( 'Own goal', 'nop-indieweb' ),
+			'Penalty' => __( 'Penalty', 'nop-indieweb' ),
+			'Penalty missed' => __( 'Penalty missed', 'nop-indieweb' ),
+			'Yellow card' => __( 'Yellow card', 'nop-indieweb' ),
+			'Second yellow' => __( 'Second yellow', 'nop-indieweb' ),
+			'Red card' => __( 'Red card', 'nop-indieweb' ),
+			'Sub' => __( 'Sub', 'nop-indieweb' ),
+			'VAR' => __( 'VAR', 'nop-indieweb' ),
+			'Tomorrow' => __( 'Tomorrow', 'nop-indieweb' ),
+			'Under way' => __( 'Under way', 'nop-indieweb' ),
+			'Today' => __( 'Today', 'nop-indieweb' ),
+			'Next game' => __( 'Next game', 'nop-indieweb' ),
+			'Full time' => __( 'Full time', 'nop-indieweb' ),
+			'Notes join the match at' => __( 'Notes join the match at', 'nop-indieweb' ),
+			'Your first note starts the match' => __( 'Your first note starts the match', 'nop-indieweb' ),
+			'Minute' => __( 'Minute', 'nop-indieweb' ),
+			'Edit' => __( 'Edit', 'nop-indieweb' ),
+			/* translators: %s: a number, name or time filled in by the composer */
+			'%s days to go' => __( '%s days to go', 'nop-indieweb' ),
+			/* translators: %s: a number, name or time filled in by the composer */
+			'Kick-off in %s min' => __( 'Kick-off in %s min', 'nop-indieweb' ),
+			/* translators: %s: a number, name or time filled in by the composer */
+			'Your takes (%s)' => __( 'Your takes (%s)', 'nop-indieweb' ),
+			/* translators: %s: kick-off time, e.g. 15:00 */
+			'KO %s' => __( 'KO %s', 'nop-indieweb' ),
 			'Dismiss' => __( 'Dismiss', 'nop-indieweb' ),
 		];
 	}
@@ -549,6 +576,7 @@ function matchAnyVersion( url ) {
 		$media_url    = esc_url_raw( rest_url( 'wp/v2/media' ) );
 		$micropub_url = esc_url_raw( rest_url( 'nop-indieweb/v1/micropub' ) );
 		$now_url      = esc_url_raw( rest_url( 'nop-indieweb/v1/now' ) );
+		$match_url    = esc_url_raw( rest_url( 'nop-indieweb/v1/match' ) );
 		$drafts_url   = esc_url_raw( rest_url( 'nop-indieweb/v1/drafts' ) );
 		$fetch_event_url = esc_url_raw( rest_url( 'nop-indieweb/v1/fetch-event' ) );
 		$fetch_context_url = esc_url_raw( rest_url( 'nop-indieweb/v1/fetch-context' ) );
@@ -747,6 +775,9 @@ foreach ( [ '700', '800' ] as $weight ) {
 			     masthead and Post button stay pinned. -->
 			<div class="compose-scroll">
 			<div class="scroll-fade scroll-fade-top" aria-hidden="true"></div>
+
+			<!-- Match card: the live match to comment on, or the next game. index.js fills it. -->
+			<section class="match-card" id="matchCard" aria-label="<?php esc_attr_e( 'Match', 'nop-indieweb' ); ?>" aria-live="polite" hidden></section>
 
 			<div class="type-grid-wrap">
 				<div class="type-grid" id="typeBar" role="group" aria-label="<?php esc_attr_e( 'Post type', 'nop-indieweb' ); ?>">
@@ -1167,6 +1198,7 @@ window.NOP = {
 		mediaUrl:    <?php echo wp_json_encode( $media_url ); ?>,
 		micropubUrl: <?php echo wp_json_encode( $micropub_url ); ?>,
 		nowUrl:      <?php echo wp_json_encode( $now_url ); ?>,
+		matchUrl:    <?php echo wp_json_encode( $match_url ); ?>,
 		draftsUrl:   <?php echo wp_json_encode( $drafts_url ); ?>,
 		fetchEventUrl: <?php echo wp_json_encode( $fetch_event_url ); ?>,
 		fetchContextUrl: <?php echo wp_json_encode( $fetch_context_url ); ?>,

@@ -41,6 +41,82 @@ class Match_Day {
 		// After Kind_Taxonomy's mirror (10), so the kind meta is already set.
 		add_action( 'set_object_terms', [ $this, 'maybe_take' ], 20, 4 );
 		add_action( self::FULL_TIME, [ $this, 'full_time' ] );
+		// A take from /post's match card names its match and minute (nop-match, nop-match-minute), so it is tied
+		// even when sent late from the offline queue, outside the clock's window.
+		add_action( 'nop_indieweb_post_created', [ $this, 'from_composer' ], 10, 2 );
+		add_action( 'rest_api_init', [ $this, 'register_route' ] );
+	}
+
+	/** GET nop-indieweb/v1/match: what /post's match card shows, polled once a minute while it is open. */
+	public function register_route(): void {
+		register_rest_route( 'nop-indieweb/v1', '/match', [
+			'methods'             => 'GET',
+			'callback'            => fn() => new \WP_REST_Response( self::card( time() ) ),
+			'permission_callback' => fn() => current_user_can( 'publish_posts' ),
+		] );
+	}
+
+	/**
+	 * The match card for /post. state: live (a match post is open: comment on it), today (kick-off is within the
+	 * hour or under way but nothing posted yet: the first comment starts the match), next (the next game, counting
+	 * down) or none. ESPN is asked at most once a minute (sync's lock) and the next game every six hours.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function card( int $now ): array {
+		$match_id = self::match_at( $now );
+		if ( $match_id ) {
+			self::sync( $match_id );
+			$meta    = static fn( string $key ): string => (string) get_post_meta( $match_id, 'nop_indieweb_match_' . $key, true );
+			$kickoff = (int) $meta( 'kickoff' );
+			$clock   = get_post_meta( $match_id, 'nop_indieweb_match_clock', true );
+			$finished = 'ft' === $meta( 'status' );
+			// ESPN's clock while it is fresh (it only moves when synced); otherwise the clock's guess.
+			$minute  = $finished ? 'FT' : ( is_array( $clock ) && $now - (int) $clock['at'] < 3 * MINUTE_IN_SECONDS && preg_match( '/^(\d{1,3}(\+\d{1,2})?)\'?$|^(HT|FT)$/', str_replace( "'", '', (string) $clock['value'] ) ) ? str_replace( "'", '', (string) $clock['value'] ) : Match_Clock::minute( $now - $kickoff ) );
+			$events  = (array) get_post_meta( $match_id, 'nop_indieweb_match_events', true );
+			$takes   = array_map( static fn( int $id ): array => [
+				'id'     => $id,
+				'minute' => (string) get_post_meta( $id, 'nop_indieweb_match_minute', true ),
+				'text'   => wp_trim_words( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ), 30, '…' ),
+				'url'    => (string) get_permalink( $id ),
+				'edit'   => (string) get_edit_post_link( $id, 'raw' ),
+			], self::takes( $match_id ) );
+			return [
+				'state'   => 'live',
+				'match'   => $match_id,
+				'url'     => (string) get_permalink( $match_id ),
+				'home'    => Match_Clock::short_name( $meta( 'home' ) ),
+				'away'    => Match_Clock::short_name( $meta( 'away' ) ),
+				'score'   => $meta( 'score' ),
+				'minute'  => $minute,
+				'finished' => $finished,
+				'competition' => (string) \NOP\IndieWeb\Post_Meta\Entry_Fields::value( 'match_kicker', $match_id ),
+				'venue'   => $meta( 'venue' ),
+				'kickoff' => $kickoff,
+				'events'  => array_values( array_slice( array_filter( $events, 'is_array' ), -4 ) ),
+				'takes'   => array_reverse( $takes ),
+			];
+		}
+		$today = self::fixture_on( $now );
+		if ( $today && $now >= $today['kickoff'] - self::BEFORE && $now <= $today['kickoff'] + self::AFTER ) {
+			return [ 'state' => 'today' ] + self::card_fixture( $today );
+		}
+		$next = self::next_fixture( $now );
+		return $next ? [ 'state' => 'next' ] + self::card_fixture( $next ) : [ 'state' => 'none' ];
+	}
+
+	/**
+	 * @param array<string,mixed> $fixture The fixture_from_espn() shape.
+	 * @return array<string,mixed>
+	 */
+	private static function card_fixture( array $fixture ): array {
+		return [
+			'home'        => Match_Clock::short_name( (string) $fixture['home'] ),
+			'away'        => Match_Clock::short_name( (string) $fixture['away'] ),
+			'competition' => (string) preg_replace( [ '/^English League Championship$/', '/^English (League (?:One|Two))$/', '/^English /' ], [ 'EFL Championship', 'EFL $1', '' ], (string) $fixture['competition'] ),
+			'venue'       => (string) $fixture['venue'],
+			'kickoff'     => (int) $fixture['kickoff'],
+		];
 	}
 
 	/**
@@ -83,9 +159,9 @@ class Match_Day {
 	}
 
 	/** Link a take to its match, stamp the minute and apply any score it gives. */
-	public function attach( int $take_id, int $match_id, string $content, int $time ): void {
+	public function attach( int $take_id, int $match_id, string $content, int $time, ?string $minute = null ): void {
 		$kickoff = (int) get_post_meta( $match_id, 'nop_indieweb_match_kickoff', true );
-		$minute  = Match_Clock::typed_minute( $content ) ?? Match_Clock::minute( $time - $kickoff );
+		$minute  = Match_Clock::typed_minute( $content ) ?? $minute ?? Match_Clock::minute( $time - $kickoff );
 
 		update_post_meta( $take_id, 'nop_indieweb_match_id', $match_id );
 		update_post_meta( $take_id, 'nop_indieweb_match_minute', $minute );
@@ -95,6 +171,24 @@ class Match_Day {
 			update_post_meta( $match_id, 'nop_indieweb_match_score', $score );
 		}
 		self::sync( $match_id );
+	}
+
+	/**
+	 * A take posted from /post's match card: its payload names the match (nop-match) and the minute it was written
+	 * (nop-match-minute: 67, 45+2, HT or FT). Ties it whatever the clock says.
+	 *
+	 * @param int          $post_id The new post.
+	 * @param array<mixed> $payload The normalised Micropub payload.
+	 */
+	public function from_composer( int $post_id, array $payload ): void {
+		$props    = (array) ( $payload['properties'] ?? [] );
+		$match_id = (int) ( $props['nop-match'][0] ?? 0 );
+		if ( ! $match_id || self::KIND !== get_post_meta( $match_id, 'nop_indieweb_post_kind', true ) ) {
+			return;
+		}
+		$minute = strtoupper( trim( (string) ( $props['nop-match-minute'][0] ?? '' ) ) );
+		$minute = preg_match( '/^(\d{1,3}(\+\d{1,2})?|HT|FT)$/', $minute ) ? $minute : null;
+		$this->attach( $post_id, $match_id, (string) get_post_field( 'post_content', $post_id ), (int) get_post_time( 'U', true, $post_id ), $minute );
 	}
 
 	/**
@@ -130,6 +224,8 @@ class Match_Day {
 		if ( $fixture['finished'] ) {
 			update_post_meta( $match_id, 'nop_indieweb_match_status', 'ft' );
 		}
+		// ESPN's own clock ("67'", "HT", "FT"), for /post's match card; the clock guess stands in when it is stale.
+		update_post_meta( $match_id, 'nop_indieweb_match_clock', [ 'value' => (string) ( $game['status']['type']['shortDetail'] ?? '' ), 'at' => time() ] );
 		update_post_meta( $match_id, 'nop_indieweb_match_events', $events );
 		// The line-ups, once ESPN has them (about an hour before kick-off).
 		$lineups = Match_Lineup::from_espn( (array) ( $summary['rosters'] ?? [] ) );
@@ -324,6 +420,38 @@ class Match_Day {
 		}
 		set_transient( $key, $fixture ?? [], 30 * MINUTE_IN_SECONDS );
 		return $fixture;
+	}
+
+	/**
+	 * The team's next game that hasn't kicked off, across the leagues searched, or null. From each league's team
+	 * schedule (fixture=true), cached for six hours; the team is ESPN's id (filter nop_indieweb_match_team_id).
+	 *
+	 * @return array<string,mixed>|null The fixture_from_espn() shape.
+	 */
+	public static function next_fixture( int $time ): ?array {
+		$cached = get_transient( 'nop_match_next' );
+		if ( ! is_array( $cached ) ) {
+			$team   = (string) apply_filters( 'nop_indieweb_match_team_id', '369' );
+			$cached = [];
+			foreach ( (array) apply_filters( 'nop_indieweb_match_leagues', [ 'eng.2', 'eng.1', 'eng.fa', 'eng.league_cup' ] ) as $league ) {
+				$schedule = self::espn( $league . '/teams/' . rawurlencode( $team ) . '/schedule', [ 'fixture' => 'true' ] );
+				foreach ( (array) ( $schedule['events'] ?? [] ) as $event ) {
+					$game    = $event['competitions'][0] ?? null;
+					$fixture = is_array( $game ) ? self::fixture_from_espn( $game, (string) $league, (string) ( $schedule['team']['groups']['name'] ?? $event['league']['name'] ?? '' ) ) : null;
+					if ( $fixture ) {
+						$cached[] = $fixture;
+					}
+				}
+			}
+			usort( $cached, static fn( $a, $b ) => $a['kickoff'] <=> $b['kickoff'] );
+			set_transient( 'nop_match_next', $cached, 6 * HOUR_IN_SECONDS );
+		}
+		foreach ( $cached as $fixture ) {
+			if ( $fixture['kickoff'] > $time ) {
+				return $fixture;
+			}
+		}
+		return null;
 	}
 
 	/**

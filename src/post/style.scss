@@ -2717,3 +2717,97 @@ body::before {
 }
 /* Screen headings take focus programmatically on a view swap — no ring there. */
 [data-view-focus][tabindex="-1"]:focus, #progressStatus:focus { outline: none; }
+
+/* ── Match card ─────────────────────────────────────────────────────────────
+   Above the kind strip during a Boro match (and counting down to the next one
+   otherwise): a printed scoreboard ticket in the app's poster language — inked
+   rule, hard offset shadow, condensed caps, tabular figures. */
+.match-card {
+	flex-shrink: 0;
+	margin: var(--space-s) var(--pad-x) var(--space-2xs);
+	padding: var(--space-xs) var(--space-s);
+	border: var(--bw) solid var(--line);
+	border-radius: var(--radius);
+	background: var(--field);
+	box-shadow: var(--shadow);
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2xs);
+
+	p, ol { margin: 0; }
+	ol { padding: 0; list-style: none; }
+}
+.match-card__kicker,
+.match-card__meta,
+.match-card__events,
+.match-card__tie,
+.match-card__takes summary { @extend %caps-label; }
+.match-card__meta,
+.match-card__events { color: var(--ink-soft); }
+.match-card__live {
+	display: inline-block;
+	margin-inline-end: var(--space-3xs);
+	padding: 2px 6px 1px;
+	border-radius: var(--radius);
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.match-card__teams {
+	font-family: var(--display);
+	font-size: var(--step-3);
+	font-weight: 800;
+	line-height: 1;
+	text-transform: uppercase;
+}
+.match-card:not(.is-live) .match-card__teams { font-size: var(--step-2); }
+.match-card__v { font-weight: 700; color: var(--ink-soft); }
+.match-card__score { margin-inline: var(--space-3xs); }
+.match-card__events {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-top: var(--space-2xs);
+	border-top: var(--bw-rule) solid var(--rule);
+
+	span { display: inline-block; min-width: 3ch; color: var(--text); }
+}
+.match-card__tie {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2xs);
+	padding-top: var(--space-2xs);
+	border-top: var(--bw-rule) solid var(--rule);
+}
+.match-card__check {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3xs);
+
+	input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+}
+.match-card__minute {
+	@extend %stamp;
+	width: 8ch;
+	padding-inline: 4px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.match-card__quick { @extend %stamp; cursor: pointer; }
+.match-card__takes {
+	summary { cursor: pointer; padding-block: 2px; }
+	ol {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2xs);
+		margin-top: var(--space-2xs);
+		font-family: var(--readout);
+		font-size: var(--step--1);
+	}
+	li { display: flex; gap: var(--space-2xs); align-items: baseline; }
+	li > span { @extend %caps-label; min-width: 3ch; }
+	a { color: inherit; text-decoration: none; }
+	.match-card__edit { @extend %caps-label; text-decoration: underline; flex-shrink: 0; }
+}

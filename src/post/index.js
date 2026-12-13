@@ -2014,6 +2014,8 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 				: null,
 			syndicateTo: Array.from( document.querySelectorAll( '#syndicators input[type="checkbox"]:checked' ), function ( cb ) { return cb.value; } ),
 			files:       files,
+			// The match this note is a take on (from the match card), with the minute it was written.
+			match:       matchTie(),
 			// Story clip + poster blobs (structured-clone survives the IndexedDB queue).
 			// A photo Story carries no video — it rides along in `files` above.
 			video:       ( TYPE_CONFIG[ currentType ].hasStoryMedia && storyVideo ) ? storyVideo : null,
@@ -2084,6 +2086,14 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		var cfg   = TYPE_CONFIG[ post.type ];
 		var props = {};
 		media = media || {};
+
+		// A take from the match card: the hashtag goes on for the social copies, and the
+		// match and minute ride along so the server ties it whenever it finally arrives.
+		if ( post.match ) {
+			if ( ! /#utb\b/i.test( post.content ) ) { post = Object.assign( {}, post, { content: ( post.content + ' #UTB' ).trim() } ); }
+			if ( post.match.id )     { props[ 'nop-match' ] = [ String( post.match.id ) ]; }
+			if ( post.match.minute ) { props[ 'nop-match-minute' ] = [ post.match.minute ]; }
+		}
 
 		props[ 'post-kind' ] = [ post.type ];
 		if ( post.clientId ) { props[ 'mp-client-id' ] = [ post.clientId ]; }
@@ -2618,6 +2628,8 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	function resetForm() {
 		pendingClientId = '';   // the queued copy carries its own id
 		clearFields();
+		matchMinute = '';
+		loadMatch();            // the take just posted joins the list
 		if ( nextSerial ) { setTk( 'tk-id', TK_ID_PRE + ( ++nextSerial ) ); }
 		switchType( 'note' );
 		showView( 'compose' );
@@ -3336,6 +3348,120 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		el.addEventListener( 'change', sync );
 		sync();
 	} );
+
+	// ── Match card ───────────────────────────────────────────────────────────
+	// During a Boro match (an hour before kick-off to full time) the card shows the
+	// score, the minute and the latest events, and a note posted while it shows is a
+	// take on the match: tied by id, stamped with the minute, #UTB added. Out of a
+	// match it counts down to the next game. Asked again every minute while open.
+	var matchCard   = document.getElementById( 'matchCard' );
+	var matchState  = null;
+	var matchMinute = '';     // a minute the author typed or tapped (HT, FT); '' = the live one
+	var matchOff    = false;  // the author untied this note from the match
+
+	function matchLive() { return !! matchState && ( matchState.state === 'live' || matchState.state === 'today' ); }
+	function matchTie() {
+		if ( ! matchLive() || matchOff || currentType !== 'note' ) { return null; }
+		var minute = matchMinute || ( matchState.state === 'live' && ! matchState.finished ? matchState.minute : '' );
+		return { id: matchState.match || 0, minute: minute };
+	}
+	function minuteMark( m ) { return /^\d/.test( m ) ? m + '′' : m; }
+	function untilKickoff( ts ) {
+		var ko = new Date( ts * 1000 ), now = new Date();
+		var days = Math.round( ( new Date( ko.getFullYear(), ko.getMonth(), ko.getDate() ) - new Date( now.getFullYear(), now.getMonth(), now.getDate() ) ) / 864e5 );
+		if ( days > 1 ) { return sprintf( __( '%s days to go' ), days ); }
+		if ( days === 1 ) { return __( 'Tomorrow' ); }
+		var mins = Math.round( ( ts * 1000 - now ) / 6e4 );
+		if ( mins <= 0 ) { return __( 'Under way' ); }
+		return mins < 60 ? sprintf( __( 'Kick-off in %s min' ), mins ) : __( 'Today' );
+	}
+	// "Sat 19 Dec · KO 15:00", as the match page's dateline.
+	function koTime( ts ) {
+		var d = new Date( ts * 1000 ), lang = document.documentElement.lang || undefined;
+		return d.toLocaleDateString( lang, { weekday: 'short', day: 'numeric', month: 'short' } ).replace( /,/g, '' )
+			+ ' · ' + sprintf( __( 'KO %s' ), d.toLocaleTimeString( lang, { hour: '2-digit', minute: '2-digit', hour12: false } ) );
+	}
+	var EVENT_LABEL = { goal: __( 'Goal' ), 'own-goal': __( 'Own goal' ), penalty: __( 'Penalty' ), 'missed-penalty': __( 'Penalty missed' ), yellow: __( 'Yellow card' ), 'second-yellow': __( 'Second yellow' ), red: __( 'Red card' ), sub: __( 'Sub' ), 'var': __( 'VAR' ) };
+
+	function renderMatch() {
+		var m = matchState;
+		if ( ! matchCard ) { return; }
+		if ( ! m || m.state === 'none' ) { matchCard.hidden = true; return; }
+		var teams = escHtml( m.home ) + ' <span class="match-card__v">v</span> ' + escHtml( m.away );
+		var meta  = [ m.competition, m.venue ].filter( Boolean ).map( escHtml ).join( ' · ' );
+		var html;
+		if ( m.state === 'next' ) {
+			html = '<p class="match-card__kicker">' + escHtml( __( 'Next game' ) ) + ' · ' + escHtml( untilKickoff( m.kickoff ) ) + '</p>'
+				+ '<p class="match-card__teams">' + teams + '</p>'
+				+ '<p class="match-card__meta">' + meta + ' · ' + escHtml( koTime( m.kickoff ) ) + '</p>';
+		} else {
+			var live  = m.state === 'live';
+			var clock = live ? ( m.finished ? __( 'Full time' ) : minuteMark( m.minute ) ) : untilKickoff( m.kickoff );
+			var score = live && m.score ? '<b class="match-card__score">' + escHtml( m.score ) + '</b>' : '<span class="match-card__v">v</span>';
+			html = '<p class="match-card__kicker"><span class="match-card__live">' + escHtml( clock ) + '</span> ' + meta + '</p>'
+				+ '<p class="match-card__teams">' + escHtml( m.home ) + ' ' + score + ' ' + escHtml( m.away ) + '</p>';
+			if ( live && m.events && m.events.length ) {
+				html += '<ol class="match-card__events">' + m.events.slice().reverse().slice( 0, 3 ).map( function ( e ) {
+					return '<li><span>' + escHtml( minuteMark( e.minute ) ) + '</span> ' + escHtml( EVENT_LABEL[ e.type ] || e.detail ) + ' · ' + escHtml( e.player ) + ' (' + escHtml( e.side === 'home' ? m.home : m.away ) + ')</li>';
+				} ).join( '' ) + '</ol>';
+			}
+			html += '<div class="match-card__tie">'
+				+ '<label class="match-card__check"><input type="checkbox" id="matchTieCheck"' + ( matchOff ? '' : ' checked' ) + '> '
+				+ escHtml( live ? __( 'Notes join the match at' ) : __( 'Your first note starts the match' ) ) + '</label>';
+			if ( live ) {
+				html += ' <input class="match-card__minute" id="matchMinute" inputmode="text" maxlength="5" aria-label="' + escHtml( __( 'Minute' ) ) + '" placeholder="' + escHtml( m.finished ? 'FT' : m.minute ) + '" value="' + escHtml( matchMinute ) + '">'
+					+ '<button type="button" class="match-card__quick" data-minute="HT">HT</button>'
+					+ '<button type="button" class="match-card__quick" data-minute="FT">FT</button>';
+			}
+			html += '</div>';
+			if ( live && m.takes && m.takes.length ) {
+				html += '<details class="match-card__takes"><summary>' + escHtml( sprintf( __( 'Your takes (%s)' ), m.takes.length ) ) + '</summary><ol>'
+					+ m.takes.map( function ( t ) {
+						return '<li><span>' + escHtml( minuteMark( t.minute ) ) + '</span> <a href="' + escHtml( t.url ) + '">' + escHtml( t.text ) + '</a>'
+							+ ( t.edit ? ' <a class="match-card__edit" href="' + escHtml( t.edit ) + '">' + escHtml( __( 'Edit' ) ) + '</a>' : '' ) + '</li>';
+					} ).join( '' ) + '</ol></details>';
+			}
+		}
+		// Keep the takes list open across a refresh.
+		var wasOpen = !! matchCard.querySelector( '.match-card__takes[open]' );
+		var typing  = document.activeElement && document.activeElement.id === 'matchMinute';
+		if ( typing ) { return; }   // don't redraw under the author's thumb
+		matchCard.innerHTML = html;
+		matchCard.classList.toggle( 'is-live', matchLive() );
+		if ( wasOpen ) { var d = matchCard.querySelector( '.match-card__takes' ); if ( d ) { d.open = true; } }
+		matchCard.hidden = false;
+		alignHalftone();        // the kind strip moved down: its halftone follows
+		updateTypeFades();
+	}
+
+	function loadMatch() {
+		if ( ! NOP.matchUrl || ! navigator.onLine ) { return; }
+		fetch( NOP.matchUrl, { headers: { 'X-WP-Nonce': nonce }, credentials: 'same-origin' } )
+			.then( function ( r ) { return r.ok ? r.json() : null; } )
+			.then( function ( data ) { if ( data && data.state ) { matchState = data; renderMatch(); } } )
+			.catch( function () {} );   // keep the last card; the next minute tries again
+	}
+
+	if ( matchCard ) {
+		matchCard.addEventListener( 'change', function ( e ) {
+			if ( e.target.id === 'matchTieCheck' ) { matchOff = ! e.target.checked; }
+		} );
+		matchCard.addEventListener( 'input', function ( e ) {
+			if ( e.target.id === 'matchMinute' ) { matchMinute = e.target.value.replace( /[′']/g, '' ).trim().toUpperCase(); }
+		} );
+		matchCard.addEventListener( 'click', function ( e ) {
+			var q = e.target.closest( '.match-card__quick' );
+			if ( ! q ) { return; }
+			matchMinute = q.dataset.minute;
+			var input = document.getElementById( 'matchMinute' );
+			if ( input ) { input.value = matchMinute; }
+			contentInput.focus();
+		} );
+		loadMatch();
+		setInterval( function () { if ( ! document.hidden ) { loadMatch(); } }, 60000 );
+		document.addEventListener( 'visibilitychange', function () { if ( ! document.hidden ) { loadMatch(); } } );
+	}
+
 	if ( eventStartDate ) { eventStartDate.value = ''; }
 	if ( eventStartTime ) { eventStartTime.value = ''; }
 	var hadDraft = false;
