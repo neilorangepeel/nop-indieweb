@@ -4,7 +4,7 @@ Tags: indieweb, micropub, webmention, indieauth, posse
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.13.1
+Stable tag: 0.13.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ Yes. It ships block templates for each post kind and registers its blocks for Fu
 In the plugin's settings option, which is stored with autoloading disabled so the credentials are not loaded into memory on every request.
 
 == Changelog ==
+
+= 0.13.2 =
+* /post: the next-match ticker is flat and full-width under the kind strip, paper on black, crawls at the masthead ticker's speed and can be dragged or flicked like it (one shared crawl).
 
 = 0.13.1 =
 * /post: off match day, the Match screen shows the next match as a teletext ticker (Bedstead, a public-domain teletext face; black and white; still for reduced motion).
