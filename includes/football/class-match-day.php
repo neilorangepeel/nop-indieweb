@@ -54,17 +54,58 @@ class Match_Day {
 			'callback'            => fn() => new \WP_REST_Response( self::card( time() ) ),
 			'permission_callback' => fn() => current_user_can( 'publish_posts' ),
 		] );
+		// POST nop-indieweb/v1/match/start: /post's Start match. Creates the match post for today's fixture (any time
+		// on the day, up to the end of the match window) and answers with the card.
+		register_rest_route( 'nop-indieweb/v1', '/match/start', [
+			'methods'             => 'POST',
+			'callback'            => [ $this, 'start_route' ],
+			'permission_callback' => fn() => current_user_can( 'publish_posts' ),
+		] );
+	}
+
+	public function start_route(): \WP_REST_Response|\WP_Error {
+		$now     = time();
+		$fixture = self::fixture_on( $now );
+		if ( ! $fixture || $now > $fixture['kickoff'] + self::AFTER ) {
+			return new \WP_Error( 'nop_indieweb_no_match', __( 'No match today.', 'nop-indieweb' ), [ 'status' => 404 ] );
+		}
+		$id = self::create( $fixture, get_current_user_id() );
+		if ( ! $id ) {
+			return new \WP_Error( 'nop_indieweb_match_failed', __( 'Could not start the match.', 'nop-indieweb' ), [ 'status' => 500 ] );
+		}
+		self::sync( $id, true );
+		return new \WP_REST_Response( self::card( $now ) );
 	}
 
 	/**
-	 * The match card for /post. state: live (a match post is open: comment on it), today (kick-off is within the
-	 * hour or under way but nothing posted yet: the first comment starts the match), next (the next game, counting
-	 * down) or none. ESPN is asked at most once a minute (sync's lock) and the next game every six hours.
+	 * The match open now for /post: one in its window, or one started early from /post (kick-off later today).
+	 */
+	public static function open_match( int $now ): int {
+		$id = self::match_at( $now );
+		if ( $id ) {
+			return $id;
+		}
+		$ids = get_posts( [
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'tax_query'      => [ [ 'taxonomy' => Kind_Taxonomy::TAXONOMY, 'field' => 'slug', 'terms' => self::KIND ] ],
+			'meta_query'     => [ [ 'key' => 'nop_indieweb_match_kickoff', 'value' => [ $now, $now + 18 * HOUR_IN_SECONDS ], 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ] ],
+		] );
+		return $ids ? (int) $ids[0] : 0;
+	}
+
+	/**
+	 * The match card for /post's Match screen. state: live (a match post is open, started from /post or by a #UTB
+	 * note: comment on it), today (match day, nothing started: /post offers Start match), next (the next game,
+	 * counting down) or none. ESPN is asked at most once a minute (sync's lock) and the next game every six hours.
 	 *
 	 * @return array<string,mixed>
 	 */
 	public static function card( int $now ): array {
-		$match_id = self::match_at( $now );
+		$match_id = self::open_match( $now );
 		if ( $match_id ) {
 			self::sync( $match_id );
 			$meta    = static fn( string $key ): string => (string) get_post_meta( $match_id, 'nop_indieweb_match_' . $key, true );
@@ -97,8 +138,9 @@ class Match_Day {
 				'takes'   => array_reverse( $takes ),
 			];
 		}
+		// Match day, not started yet: /post offers Start match, any time up to the end of the window.
 		$today = self::fixture_on( $now );
-		if ( $today && $now >= $today['kickoff'] - self::BEFORE && $now <= $today['kickoff'] + self::AFTER ) {
+		if ( $today && $now <= $today['kickoff'] + self::AFTER ) {
 			return [ 'state' => 'today' ] + self::card_fixture( $today );
 		}
 		$next = self::next_fixture( $now );

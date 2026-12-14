@@ -255,6 +255,7 @@ $fluid-max-vw: 820;
 .app[data-type="quote"]    { --ink: var(--amber); }
 .app[data-type="story"]    { --ink: var(--indigo); }
 .app[data-type="rsvp"]     { --ink: var(--magenta); }
+.app[data-type="match"]    { --ink: var(--charcoal); }   /* newsprint: a scoreboard in black */
 
 html {
 	height: 100%;
@@ -2718,13 +2719,12 @@ body::before {
 /* Screen headings take focus programmatically on a view swap — no ring there. */
 [data-view-focus][tabindex="-1"]:focus, #progressStatus:focus { outline: none; }
 
-/* ── Match card ─────────────────────────────────────────────────────────────
-   Above the kind strip during a Boro match (and counting down to the next one
-   otherwise): a printed scoreboard ticket in the app's poster language — inked
+/* ── Match screen ───────────────────────────────────────────────────────────
+   The Match kind's card, first in the fields under the kind strip: Start match on
+   match day, the live score while it runs, the next game otherwise. A printed scoreboard ticket in the app's poster language — inked
    rule, hard offset shadow, condensed caps, tabular figures. */
 .match-card {
 	flex-shrink: 0;
-	margin: var(--space-s) var(--pad-x) var(--space-2xs);
 	padding: var(--space-xs) var(--space-s);
 	border: var(--bw) solid var(--line);
 	border-radius: var(--radius);
@@ -2781,12 +2781,18 @@ body::before {
 	padding-top: var(--space-2xs);
 	border-top: var(--bw-rule) solid var(--rule);
 }
-.match-card__check {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-3xs);
+.match-card__start {
+	@extend %stamp;
+	@extend %stamp-inked;
+	align-self: flex-start;
+	margin-top: var(--space-2xs);
+	padding: 12px 20px 11px;
+	font-size: var(--step--1);
+	box-shadow: var(--shadow);
+	cursor: pointer;
 
-	input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+	&:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+	&:disabled { opacity: 0.6; cursor: progress; }
 }
 .match-card__minute {
 	@extend %stamp;

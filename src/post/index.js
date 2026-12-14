@@ -74,7 +74,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	// Each kind owns a hue. .app[data-type] sets --ink on .app via CSS (instant);
 	// body + html sit outside .app, so mirror the kind's ink onto :root too — the
 	// status-bar accent and the desktop field read it there.
-	var KIND_VAR = { note: '--teal', photo: '--blue', reply: '--orange', like: '--red', bookmark: '--green', repost: '--violet', quote: '--amber', story: '--indigo', rsvp: '--magenta' };
+	var KIND_VAR = { note: '--teal', photo: '--blue', reply: '--orange', like: '--red', bookmark: '--green', repost: '--violet', quote: '--amber', story: '--indigo', rsvp: '--magenta', match: '--charcoal' };
 	var root     = document.documentElement;
 	function setInk( type ) {
 		root.style.setProperty( '--ink', 'var(' + ( KIND_VAR[ type ] || '--red' ) + ')' );
@@ -580,6 +580,8 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		quote:    { urlProp: null,           hasContent: true,  hasTags: true,  hasCite: true, hasQuoteLink: true, hasQuoteComment: true, contentPlaceholder: __( 'The quote itself…' ), contentHint: __( 'Add the quote itself.' ) },
 		story:    { urlProp: null,           hasContent: true,  hasTags: true,  hasStoryMedia: true, hasLocation: true, contentPlaceholder: __( 'Add a caption (optional)…' ) },
 		rsvp:     { urlProp: 'in-reply-to',  hasContent: true,  hasTags: false, urlLabel: __( 'Event' ), contentPlaceholder: __( 'Add a word (optional)…' ), hasRsvp: true, urlHint: __( "Paste the event's URL" ) },
+		// A take on the match: sent as a note, tied to the match (see buildPayload and the match card).
+		match:    { urlProp: null,           hasContent: true,  hasTags: false, hasPhoto: true, contentPlaceholder: __( 'Your take…' ), contentHint: __( 'Write your take, or add a photo.' ) },
 	};
 
 	var currentType   = 'note';
@@ -1394,6 +1396,8 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 
 		app.dataset.type = type;
 		setInk( type );
+		if ( type === 'match' ) { loadMatch(); }
+		renderMatch();
 
 		var activeBtn = null;
 		document.querySelectorAll( '.type-btn' ).forEach( function (b) {
@@ -1488,6 +1492,11 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	// dead end; here the button stays live and explains itself).
 	function postReadiness() {
 		var cfg = TYPE_CONFIG[ currentType ];
+		// A take needs a match to join: start it first (or there's no game today).
+		if ( currentType === 'match' && ! ( matchState && matchState.state === 'live' ) ) {
+			var start = document.getElementById( 'matchStart' );
+			return start ? { hint: __( 'Start the match first.' ), focus: start } : { hint: __( 'No match today.' ), focus: matchCard };
+		}
 		if ( cfg.hasStoryMedia ) {
 			return ( storyVideo || storyPhoto ) ? null : { hint: __( 'Pick a photo or a short clip.' ), focus: storyPrompt };
 		}
@@ -2095,7 +2104,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 			if ( post.match.minute ) { props[ 'nop-match-minute' ] = [ post.match.minute ]; }
 		}
 
-		props[ 'post-kind' ] = [ post.type ];
+		props[ 'post-kind' ] = [ post.type === 'match' ? 'note' : post.type ];
 		if ( post.clientId ) { props[ 'mp-client-id' ] = [ post.clientId ]; }
 
 		// For a video story the caption rides as the clip's alt (→ figcaption under
@@ -3349,21 +3358,20 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		sync();
 	} );
 
-	// ── Match card ───────────────────────────────────────────────────────────
-	// During a Boro match (an hour before kick-off to full time) the card shows the
-	// score, the minute and the latest events, and a note posted while it shows is a
-	// take on the match: tied by id, stamped with the minute, #UTB added. Out of a
-	// match it counts down to the next game. Asked again every minute while open.
+	// ── Match screen ─────────────────────────────────────────────────────────
+	// The Match kind's screen, under the kind strip. On match day, Start match makes
+	// the match post; every take posted here after that is a note tied to it (id and
+	// the minute it was written, so the offline queue keeps it), with #UTB for the
+	// social copies. Live: score, minute, the latest events and your takes. Off match
+	// day: the next game, counting down. Asked again every minute while it shows.
 	var matchCard   = document.getElementById( 'matchCard' );
 	var matchState  = null;
 	var matchMinute = '';     // a minute the author typed or tapped (HT, FT); '' = the live one
-	var matchOff    = false;  // the author untied this note from the match
 
-	function matchLive() { return !! matchState && ( matchState.state === 'live' || matchState.state === 'today' ); }
 	function matchTie() {
-		if ( ! matchLive() || matchOff || currentType !== 'note' ) { return null; }
-		var minute = matchMinute || ( matchState.state === 'live' && ! matchState.finished ? matchState.minute : '' );
-		return { id: matchState.match || 0, minute: minute };
+		if ( currentType !== 'match' || ! matchState || matchState.state !== 'live' ) { return null; }
+		var minute = matchMinute || ( matchState.finished ? '' : matchState.minute );
+		return { id: matchState.match, minute: minute };
 	}
 	function minuteMark( m ) { return /^\d/.test( m ) ? m + '′' : m; }
 	function untilKickoff( ts ) {
@@ -3373,7 +3381,8 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		if ( days === 1 ) { return __( 'Tomorrow' ); }
 		var mins = Math.round( ( ts * 1000 - now ) / 6e4 );
 		if ( mins <= 0 ) { return __( 'Under way' ); }
-		return mins < 60 ? sprintf( __( 'Kick-off in %s min' ), mins ) : __( 'Today' );
+		if ( mins < 60 ) { return sprintf( __( 'Kick-off in %s min' ), mins ); }
+		return sprintf( __( 'Kick-off in %s' ), Math.floor( mins / 60 ) + 'h ' + String( mins % 60 ).padStart( 2, '0' ) + 'm' );
 	}
 	// "Sat 19 Dec · KO 15:00", as the match page's dateline.
 	function koTime( ts ) {
@@ -3384,37 +3393,36 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	var EVENT_LABEL = { goal: __( 'Goal' ), 'own-goal': __( 'Own goal' ), penalty: __( 'Penalty' ), 'missed-penalty': __( 'Penalty missed' ), yellow: __( 'Yellow card' ), 'second-yellow': __( 'Second yellow' ), red: __( 'Red card' ), sub: __( 'Sub' ), 'var': __( 'VAR' ) };
 
 	function renderMatch() {
-		var m = matchState;
 		if ( ! matchCard ) { return; }
-		if ( ! m || m.state === 'none' ) { matchCard.hidden = true; return; }
-		var teams = escHtml( m.home ) + ' <span class="match-card__v">v</span> ' + escHtml( m.away );
-		var meta  = [ m.competition, m.venue ].filter( Boolean ).map( escHtml ).join( ' · ' );
+		var m = matchState;
+		if ( currentType !== 'match' || ! m ) { matchCard.hidden = true; return; }
+		if ( document.activeElement && document.activeElement.id === 'matchMinute' ) { return; }   // don't redraw under the author's thumb
+		var meta = [ m.competition, m.venue ].filter( Boolean ).map( escHtml ).join( ' · ' );
 		var html;
-		if ( m.state === 'next' ) {
-			html = '<p class="match-card__kicker">' + escHtml( __( 'Next game' ) ) + ' · ' + escHtml( untilKickoff( m.kickoff ) ) + '</p>'
-				+ '<p class="match-card__teams">' + teams + '</p>'
-				+ '<p class="match-card__meta">' + meta + ' · ' + escHtml( koTime( m.kickoff ) ) + '</p>';
+		if ( m.state === 'none' ) {
+			html = '<p class="match-card__kicker">' + escHtml( __( 'No game scheduled' ) ) + '</p>';
+		} else if ( m.state === 'next' || m.state === 'today' ) {
+			var today = m.state === 'today';
+			html = '<p class="match-card__kicker">' + ( today ? '<span class="match-card__live">' + escHtml( __( 'Match day' ) ) + '</span> ' : escHtml( __( 'Next game' ) ) + ' · ' ) + escHtml( untilKickoff( m.kickoff ) ) + '</p>'
+				+ '<p class="match-card__teams">' + escHtml( m.home ) + ' <span class="match-card__v">v</span> ' + escHtml( m.away ) + '</p>'
+				+ '<p class="match-card__meta">' + meta + ' · ' + escHtml( koTime( m.kickoff ) ) + '</p>'
+				+ ( today ? '<button type="button" class="match-card__start" id="matchStart">' + escHtml( __( 'Start match' ) ) + '</button>' : '' );
 		} else {
-			var live  = m.state === 'live';
-			var clock = live ? ( m.finished ? __( 'Full time' ) : minuteMark( m.minute ) ) : untilKickoff( m.kickoff );
-			var score = live && m.score ? '<b class="match-card__score">' + escHtml( m.score ) + '</b>' : '<span class="match-card__v">v</span>';
+			var pre   = ! m.minute && ! m.finished && m.kickoff * 1000 > Date.now();
+			var clock = m.finished ? __( 'Full time' ) : ( pre ? untilKickoff( m.kickoff ) : minuteMark( m.minute ) );
+			var score = m.score ? '<b class="match-card__score">' + escHtml( m.score ) + '</b>' : '<span class="match-card__v">v</span>';
 			html = '<p class="match-card__kicker"><span class="match-card__live">' + escHtml( clock ) + '</span> ' + meta + '</p>'
 				+ '<p class="match-card__teams">' + escHtml( m.home ) + ' ' + score + ' ' + escHtml( m.away ) + '</p>';
-			if ( live && m.events && m.events.length ) {
+			if ( m.events && m.events.length ) {
 				html += '<ol class="match-card__events">' + m.events.slice().reverse().slice( 0, 3 ).map( function ( e ) {
 					return '<li><span>' + escHtml( minuteMark( e.minute ) ) + '</span> ' + escHtml( EVENT_LABEL[ e.type ] || e.detail ) + ' · ' + escHtml( e.player ) + ' (' + escHtml( e.side === 'home' ? m.home : m.away ) + ')</li>';
 				} ).join( '' ) + '</ol>';
 			}
-			html += '<div class="match-card__tie">'
-				+ '<label class="match-card__check"><input type="checkbox" id="matchTieCheck"' + ( matchOff ? '' : ' checked' ) + '> '
-				+ escHtml( live ? __( 'Notes join the match at' ) : __( 'Your first note starts the match' ) ) + '</label>';
-			if ( live ) {
-				html += ' <input class="match-card__minute" id="matchMinute" inputmode="text" maxlength="5" aria-label="' + escHtml( __( 'Minute' ) ) + '" placeholder="' + escHtml( m.finished ? 'FT' : m.minute ) + '" value="' + escHtml( matchMinute ) + '">'
-					+ '<button type="button" class="match-card__quick" data-minute="HT">HT</button>'
-					+ '<button type="button" class="match-card__quick" data-minute="FT">FT</button>';
-			}
-			html += '</div>';
-			if ( live && m.takes && m.takes.length ) {
+			html += '<div class="match-card__tie">' + escHtml( __( 'Your take joins the match at' ) )
+				+ ' <input class="match-card__minute" id="matchMinute" inputmode="text" maxlength="5" aria-label="' + escHtml( __( 'Minute' ) ) + '" placeholder="' + escHtml( m.finished ? 'FT' : ( m.minute || '–' ) ) + '" value="' + escHtml( matchMinute ) + '">'
+				+ '<button type="button" class="match-card__quick" data-minute="HT">HT</button>'
+				+ '<button type="button" class="match-card__quick" data-minute="FT">FT</button></div>';
+			if ( m.takes && m.takes.length ) {
 				html += '<details class="match-card__takes"><summary>' + escHtml( sprintf( __( 'Your takes (%s)' ), m.takes.length ) ) + '</summary><ol>'
 					+ m.takes.map( function ( t ) {
 						return '<li><span>' + escHtml( minuteMark( t.minute ) ) + '</span> <a href="' + escHtml( t.url ) + '">' + escHtml( t.text ) + '</a>'
@@ -3422,16 +3430,12 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 					} ).join( '' ) + '</ol></details>';
 			}
 		}
-		// Keep the takes list open across a refresh.
 		var wasOpen = !! matchCard.querySelector( '.match-card__takes[open]' );
-		var typing  = document.activeElement && document.activeElement.id === 'matchMinute';
-		if ( typing ) { return; }   // don't redraw under the author's thumb
 		matchCard.innerHTML = html;
-		matchCard.classList.toggle( 'is-live', matchLive() );
+		matchCard.classList.toggle( 'is-live', m.state === 'live' );
 		if ( wasOpen ) { var d = matchCard.querySelector( '.match-card__takes' ); if ( d ) { d.open = true; } }
 		matchCard.hidden = false;
-		alignHalftone();        // the kind strip moved down: its halftone follows
-		updateTypeFades();
+		updatePostBtn();
 	}
 
 	function loadMatch() {
@@ -3442,14 +3446,25 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 			.catch( function () {} );   // keep the last card; the next minute tries again
 	}
 
+	function startMatch( btn ) {
+		btn.disabled = true;
+		btn.textContent = __( 'Starting…' );
+		fetch( NOP.matchStartUrl, { method: 'POST', headers: { 'X-WP-Nonce': nonce }, credentials: 'same-origin' } )
+			.then( function ( r ) { return r.json().then( function ( data ) { if ( ! r.ok ) { throw new Error( data && data.message ? data.message : r.status ); } return data; } ); } )
+			.then( function ( data ) { matchState = data; renderMatch(); contentInput.focus(); } )
+			.catch( function ( err ) {
+				btn.disabled = false;
+				btn.textContent = __( 'Start match' );
+				showToast( sprintf( __( 'Something went wrong: %s' ), err.message ), 'error' );
+			} );
+	}
+
 	if ( matchCard ) {
-		matchCard.addEventListener( 'change', function ( e ) {
-			if ( e.target.id === 'matchTieCheck' ) { matchOff = ! e.target.checked; }
-		} );
 		matchCard.addEventListener( 'input', function ( e ) {
 			if ( e.target.id === 'matchMinute' ) { matchMinute = e.target.value.replace( /[′']/g, '' ).trim().toUpperCase(); }
 		} );
 		matchCard.addEventListener( 'click', function ( e ) {
+			if ( e.target.id === 'matchStart' ) { startMatch( e.target ); return; }
 			var q = e.target.closest( '.match-card__quick' );
 			if ( ! q ) { return; }
 			matchMinute = q.dataset.minute;
@@ -3457,9 +3472,10 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 			if ( input ) { input.value = matchMinute; }
 			contentInput.focus();
 		} );
-		loadMatch();
-		setInterval( function () { if ( ! document.hidden ) { loadMatch(); } }, 60000 );
-		document.addEventListener( 'visibilitychange', function () { if ( ! document.hidden ) { loadMatch(); } } );
+		// Only while the Match screen shows: no point asking about a match nobody is looking at.
+		setInterval( function () { if ( ! document.hidden && currentType === 'match' ) { loadMatch(); } }, 60000 );
+		document.addEventListener( 'visibilitychange', function () { if ( ! document.hidden && currentType === 'match' ) { loadMatch(); } } );
+		if ( currentType === 'match' ) { loadMatch(); }
 	}
 
 	if ( eventStartDate ) { eventStartDate.value = ''; }

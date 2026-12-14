@@ -365,11 +365,8 @@ class Posting_Page {
 			'VAR' => __( 'VAR', 'nop-indieweb' ),
 			'Tomorrow' => __( 'Tomorrow', 'nop-indieweb' ),
 			'Under way' => __( 'Under way', 'nop-indieweb' ),
-			'Today' => __( 'Today', 'nop-indieweb' ),
 			'Next game' => __( 'Next game', 'nop-indieweb' ),
 			'Full time' => __( 'Full time', 'nop-indieweb' ),
-			'Notes join the match at' => __( 'Notes join the match at', 'nop-indieweb' ),
-			'Your first note starts the match' => __( 'Your first note starts the match', 'nop-indieweb' ),
 			'Minute' => __( 'Minute', 'nop-indieweb' ),
 			'Edit' => __( 'Edit', 'nop-indieweb' ),
 			/* translators: %s: a number, name or time filled in by the composer */
@@ -380,6 +377,17 @@ class Posting_Page {
 			'Your takes (%s)' => __( 'Your takes (%s)', 'nop-indieweb' ),
 			/* translators: %s: kick-off time, e.g. 15:00 */
 			'KO %s' => __( 'KO %s', 'nop-indieweb' ),
+			'Your take…' => __( 'Your take…', 'nop-indieweb' ),
+			'Write your take, or add a photo.' => __( 'Write your take, or add a photo.', 'nop-indieweb' ),
+			'Start the match first.' => __( 'Start the match first.', 'nop-indieweb' ),
+			'No match today.' => __( 'No match today.', 'nop-indieweb' ),
+			'No game scheduled' => __( 'No game scheduled', 'nop-indieweb' ),
+			'Match day' => __( 'Match day', 'nop-indieweb' ),
+			'Start match' => __( 'Start match', 'nop-indieweb' ),
+			'Starting…' => __( 'Starting…', 'nop-indieweb' ),
+			'Your take joins the match at' => __( 'Your take joins the match at', 'nop-indieweb' ),
+			/* translators: %s: time until kick-off, e.g. 3h 05m */
+			'Kick-off in %s' => __( 'Kick-off in %s', 'nop-indieweb' ),
 			'Dismiss' => __( 'Dismiss', 'nop-indieweb' ),
 		];
 	}
@@ -577,6 +585,7 @@ function matchAnyVersion( url ) {
 		$micropub_url = esc_url_raw( rest_url( 'nop-indieweb/v1/micropub' ) );
 		$now_url      = esc_url_raw( rest_url( 'nop-indieweb/v1/now' ) );
 		$match_url    = esc_url_raw( rest_url( 'nop-indieweb/v1/match' ) );
+		$match_start_url = esc_url_raw( rest_url( 'nop-indieweb/v1/match/start' ) );
 		$drafts_url   = esc_url_raw( rest_url( 'nop-indieweb/v1/drafts' ) );
 		$fetch_event_url = esc_url_raw( rest_url( 'nop-indieweb/v1/fetch-event' ) );
 		$fetch_context_url = esc_url_raw( rest_url( 'nop-indieweb/v1/fetch-context' ) );
@@ -604,6 +613,7 @@ function matchAnyVersion( url ) {
 			'quote'    => [ 'label' => __( 'Quote', 'nop-indieweb' ),    'info' => __( 'A passage plus your take on it.', 'nop-indieweb' ) ],
 			'story'    => [ 'label' => __( 'Story', 'nop-indieweb' ),    'info' => __( 'A vertical photo or clip — gone in 24h.', 'nop-indieweb' ) ],
 			'rsvp'     => [ 'label' => __( 'RSVP', 'nop-indieweb' ),     'info' => __( 'Yes, no or maybe to an event link.', 'nop-indieweb' ) ],
+			'match'    => [ 'label' => __( 'Match', 'nop-indieweb' ),    'info' => __( 'Start a Boro match, then comment as it happens: each one joins the match at its minute.', 'nop-indieweb' ) ],
 		];
 		$kind_info = array_map( static fn( array $kind ): string => $kind['info'], $kinds );
 
@@ -776,9 +786,6 @@ foreach ( [ '700', '800' ] as $weight ) {
 			<div class="compose-scroll">
 			<div class="scroll-fade scroll-fade-top" aria-hidden="true"></div>
 
-			<!-- Match card: the live match to comment on, or the next game. index.js fills it. -->
-			<section class="match-card" id="matchCard" aria-label="<?php esc_attr_e( 'Match', 'nop-indieweb' ); ?>" aria-live="polite" hidden></section>
-
 			<div class="type-grid-wrap">
 				<div class="type-grid" id="typeBar" role="group" aria-label="<?php esc_attr_e( 'Post type', 'nop-indieweb' ); ?>">
 				<?php
@@ -798,6 +805,8 @@ foreach ( [ '700', '800' ] as $weight ) {
 			</div><!-- .type-grid-wrap -->
 
 			<div class="compose-fields">
+				<!-- Match screen: the match to comment on, Start match, or the next game. Shown on the Match kind only; index.js fills it. -->
+				<section class="match-card" id="matchCard" aria-label="<?php esc_attr_e( 'Match', 'nop-indieweb' ); ?>" aria-live="polite" hidden></section>
 				<div class="docket" id="docket">
 
 				<!-- Filing line — kind (+ Clear, kept well away from Save) on the left;
@@ -1199,6 +1208,7 @@ window.NOP = {
 		micropubUrl: <?php echo wp_json_encode( $micropub_url ); ?>,
 		nowUrl:      <?php echo wp_json_encode( $now_url ); ?>,
 		matchUrl:    <?php echo wp_json_encode( $match_url ); ?>,
+		matchStartUrl: <?php echo wp_json_encode( $match_start_url ); ?>,
 		draftsUrl:   <?php echo wp_json_encode( $drafts_url ); ?>,
 		fetchEventUrl: <?php echo wp_json_encode( $fetch_event_url ); ?>,
 		fetchContextUrl: <?php echo wp_json_encode( $fetch_context_url ); ?>,

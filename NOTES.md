@@ -5,6 +5,22 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
+
+## /post: Match kind and Start match (14 Dec 2026, local only)
+
+- Match is now a kind tile on /post (ink: charcoal). The match card shows only on the Match
+  screen, first under the kind strip; other kinds never see scores. It polls only while shown.
+- Match day: card says MATCH DAY · kick-off countdown + Start match → `POST nop-indieweb/v1/match/start`
+  (`Match_Day::start_route()`: today's fixture, any time up to kick-off + 150 min; creates the match
+  post and syncs). `open_match()` finds a match in its window or started early (kick-off within 18h).
+- Live: score, minute, last 3 events, "Your take joins the match at [67] HT FT", your takes.
+  Each take posts as a note (post-kind note) with #UTB, nop-match and nop-match-minute; Post before
+  Start says "Start the match first." No checkbox any more: on the Match screen everything ties.
+- Off match day: Next game · N days to go. The old auto card above the strip on every kind is gone.
+- Pre-kick-off takes get no minute (clock gives ''). #UTB notes posted from other kinds still
+  become takes in the window, as before.
+- Checked: mocked flow (start → live → take payload), unit 12/12, smoke 8/8, PHPUnit 95, PHPStan clean.
+
 ## Dev: this season's matches backfilled (14 Dec 2026)
 
 - On dev (blog 28) created match posts 24975–24998: all 24 Boro games played 2026-27 (7 Aug –
