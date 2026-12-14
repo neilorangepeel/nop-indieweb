@@ -4,7 +4,7 @@ Tags: indieweb, micropub, webmention, indieauth, posse
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.12.0
+Stable tag: 0.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,13 @@ Yes. It ships block templates for each post kind and registers its blocks for Fu
 In the plugin's settings option, which is stored with autoloading disabled so the credentials are not loaded into memory on every request.
 
 == Changelog ==
+
+= 0.13.0 =
+* Match data from ESPN's public feed (no key) instead of API-Football: fixture, score, half-time score, venue, events, line-ups, club colours and short names. `wp nop-indieweb match gather <id> [--apply]` makes takes of notes posted around a match.
+* /post: a Match kind with its own screen. On match day, Start match creates the match post; every take posted there is a note tied to the match by id and minute (kept through the offline queue), with #UTB added. Live score, minute and latest events, refreshed each minute; the next game otherwise. `GET`/`POST nop-indieweb/v1/match[/start]`.
+* Match blocks: the timeline as a live-text table (takes, events, half-time and full-time rows, key-moments and takes-only variants) and line-ups on a formation pitch; match fields for a newspaper scoreboard (kicker, dateline, scorers, scoreline).
+* Hashtags file a post only under a subject (#UTB adds Boro). Categories retired except Work (0.11.0).
+* Camera kind and `nop_camera` taxonomy (from EXIF), From filter (`nop_from`), Years pills on the Logbook, Photos block stack layout, photos shrunk to 2560px on the phone with EXIF kept as data and no location in public files.
 
 = 0.12.0 =
 * New Match kind for following a Boro game live. A note with #UTB posted within an hour of kick-off creates the match post from API-Football's fixture (key in the `NOP_API_FOOTBALL_KEY` constant; with no key nothing starts). Every #UTB note posted until 150 minutes after kick-off becomes a take (notes without it are left alone): linked to the match (`nop_indieweb_match_id`) and stamped with the minute (`nop_indieweb_match_minute`, from the clock unless the take starts with one, e.g. "67'"). Each take syncs the match from API-Football (score, half-time score, venue, and the goals, cards, subs, penalties and VAR, stored on the match post); a take that starts with a score ("2-1", home first) sets it when the API has none. A job three hours after kick-off syncs once more and marks the match finished.
