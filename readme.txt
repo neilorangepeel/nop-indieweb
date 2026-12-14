@@ -4,7 +4,7 @@ Tags: indieweb, micropub, webmention, indieauth, posse
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.13.0
+Stable tag: 0.13.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ Yes. It ships block templates for each post kind and registers its blocks for Fu
 In the plugin's settings option, which is stored with autoloading disabled so the credentials are not loaded into memory on every request.
 
 == Changelog ==
+
+= 0.13.1 =
+* /post: off match day, the Match screen shows the next match as a teletext ticker (Bedstead, a public-domain teletext face; black and white; still for reduced motion).
 
 = 0.13.0 =
 * Match data from ESPN's public feed (no key) instead of API-Football: fixture, score, half-time score, venue, events, line-ups, club colours and short names. `wp nop-indieweb match gather <id> [--apply]` makes takes of notes posted around a match.
