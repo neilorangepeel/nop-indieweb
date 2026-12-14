@@ -8,7 +8,16 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
-## /post: next match as a teletext ticker (14 Dec 2026, local only)
+## /post: teletext ticker flat, full-bleed and draggable (14 Dec 2026, local only)
+
+- The next-match ticker: flush with the screen edges straight under the kind strip, flat black, no
+  border, corners or shadow; type and label in the light paper colour (`--tt-paper`) not white.
+- Same motion as the masthead: the masthead's crawl code is now `makeCrawl( track, durProp )`
+  (CSS `ticker-crawl` at rest, JS during a drag/flick, 24px/s); the masthead and the ticker each
+  use one. The card redraws only when its HTML changes, so the minute's poll doesn't reset it.
+- 0.13.1 (the first ticker) is live; this is not yet.
+
+## /post: next match as a teletext ticker (14 Dec 2026, live in 0.13.1)
 
 - Off match day the Match screen shows a black ticker: a fixed inverse NEXT MATCH label and the
   fixture (teams · competition · ground · date and KO · countdown) crawling past in Bedstead, a

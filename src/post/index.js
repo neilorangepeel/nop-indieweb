@@ -270,9 +270,9 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		var seq = tkSeqHTML();
 		tickerTrack.innerHTML = '<span class="ticker__seq">' + seq + '</span>'
 			+ '<span class="ticker__seq">' + seq + '</span>';
-		tkSeqW = tickerTrack.firstChild.getBoundingClientRect().width;   // one loop = one sequence
+		var seqW = tickerTrack.firstChild.getBoundingClientRect().width;   // one loop = one sequence
 		tkLightSig = tkLight().map( function ( it ) { return it.c; } ).join();   // baseline for refreshLight
-		startTickerMotion();
+		if ( mastheadCrawl ) { mastheadCrawl.start( seqW ); }
 	}
 	// Per-minute LIGHT upkeep: update the live readouts in place (golden countdown,
 	// daylight, blue hour) so the crawl never restarts; but when the set of items
@@ -299,134 +299,139 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	// rest, the win), JS takes over during a finger scrub and the post-flick decay,
 	// then hands back to CSS once the friction-eased velocity settles within ε of
 	// the ambient speed. Both speeds are matched because JS sets --ticker-dur =
-	// tkSeqW / TK_SPEED, so the handoff doesn't change crawl speed. Under
+	// seqW / TK_SPEED, so the handoff doesn't change crawl speed. Under
 	// prefers-reduced-motion we leave the (disabled) CSS animation alone and never
 	// attach scrub listeners.
-	var tkSeqW    = 0;                 // px width of one sequence — the wrap point
-	var tkOffset  = 0;                 // px scrolled left out of view; wraps at tkSeqW
-	var tkVel     = TK_SPEED;          // current px/sec; eases toward TK_SPEED when idle
-	var TK_TAU    = 0.45;              // s — friction time constant (≈1.5s to settle)
-	var TK_VMAX   = 1800;              // px/sec flick clamp
-	var TK_EPS    = 0.5;               // px/sec — settle window for the JS→CSS handoff
-	var tkRAF     = 0, tkLastFrame = 0, tkDragging = false;
-	var tkDragX   = 0, tkDragOff = 0, tkMoveX = 0, tkMoveT = 0;
-	var tkReduce  = prefersReduce.matches;
-	var tkCssDriven = false;            // true while CSS owns the crawl (rAF idle)
+	// One crawl per strip (the masthead's, and the Match screen's next-match ticker):
+	// makeCrawl( track, durProp ) owns a track's motion; .start( seqW ) (re)starts it
+	// once one sequence's width is measured. The track's CSS rule must run
+	// `ticker-crawl var(<durProp>)`, and its parent takes the pointer.
+	var tkReduce = prefersReduce.matches;
+	var TK_TAU   = 0.45;              // s — friction time constant (≈1.5s to settle)
+	var TK_VMAX  = 1800;              // px/sec flick clamp
+	var TK_EPS   = 0.5;               // px/sec — settle window for the JS→CSS handoff
 
-	// Read the CSS animation's current translateX so JS can pick up the same offset.
-	function tkReadCssOffset() {
-		if ( ! tickerTrack ) { return 0; }
-		var m = getComputedStyle( tickerTrack ).transform;
-		if ( ! m || m === 'none' ) { return 0; }
-		try {
-			var off = -( new DOMMatrixReadOnly( m ) ).m41;   // CSS translateX is negative; store positive
-			if ( tkSeqW > 0 ) { off = ( ( off % tkSeqW ) + tkSeqW ) % tkSeqW; }
-			return off;
-		} catch ( e ) { return 0; }
-	}
-	// Snapshot the live offset off the CSS animation, then KILL the animation so
-	// JS-written transform actually takes effect. CSS animations live in their own
-	// cascade origin ABOVE inline styles — pausing isn't enough (the paused frame
-	// still owns the property). Setting animation-name: none releases it, while
-	// leaving animation-delay / --ticker-dur set inline for the hand-back.
-	function takeOverFromCSS() {
-		if ( ! tickerTrack ) { return; }
-		tkOffset = tkReadCssOffset();
-		// Preempt the next paint with the same offset, so the kill+rAF gap can't flash.
-		tickerTrack.style.transform     = 'translateX(' + ( -tkOffset ).toFixed( 2 ) + 'px)';
-		tickerTrack.style.animationName = 'none';
-		tkCssDriven = false;
-		tkLastFrame = 0;
-		if ( ! tkRAF ) { tkRAF = requestAnimationFrame( tkFrame ); }
-	}
-	// Hand the crawl back: seek the CSS animation to the current pixel offset via
-	// a negative animation-delay, then clear the inline animation-name so the CSS
-	// rule's `ticker-crawl` re-asserts and takes over. Because
-	// --ticker-dur = tkSeqW / TK_SPEED, delay = -tkOffset / TK_SPEED lands the CSS
-	// phase exactly on tkOffset — no visual jump.
-	function handBackToCSS() {
-		if ( ! tickerTrack || tkSeqW <= 0 ) { return; }
-		tickerTrack.style.animationDelay = ( -( tkOffset / TK_SPEED ) ) + 's';
-		tickerTrack.style.animationName  = '';      // clear inline → CSS rule's name applies
-		tickerTrack.style.transform      = '';      // CSS animation now owns transform
-		tkCssDriven = true;
-		cancelAnimationFrame( tkRAF );
-		tkRAF = 0;
-		tkVel = TK_SPEED;
-	}
+	function makeCrawl( track, durProp ) {
+		var seqW = 0;                  // px width of one sequence — the wrap point
+		var offset = 0;                // px scrolled left out of view; wraps at seqW
+		var vel = TK_SPEED;            // current px/sec; eases toward TK_SPEED when idle
+		var raf = 0, lastFrame = 0, dragging = false;
+		var dragX = 0, dragOff = 0, moveX = 0, moveT = 0;
+		var cssDriven = false;         // true while CSS owns the crawl (rAF idle)
 
-	function tkFrame( t ) {
-		var dt = tkLastFrame ? ( t - tkLastFrame ) / 1000 : 0;
-		tkLastFrame = t;
-		if ( dt > 0.05 ) { dt = 0.05; }                                 // clamp tab-switch gaps
-		if ( ! tkDragging ) {
-			tkVel = TK_SPEED + ( tkVel - TK_SPEED ) * Math.exp( -dt / TK_TAU );   // ease to ambient
-			tkOffset += tkVel * dt;
-			// Settled within ε of ambient — hand the crawl back to CSS and stop rAF.
-			if ( Math.abs( tkVel - TK_SPEED ) < TK_EPS ) {
-				if ( tkSeqW > 0 ) { tkOffset = ( ( tkOffset % tkSeqW ) + tkSeqW ) % tkSeqW; }
+		// Read the CSS animation's current translateX so JS can pick up the same offset.
+		function readCssOffset() {
+			var m = getComputedStyle( track ).transform;
+			if ( ! m || m === 'none' ) { return 0; }
+			try {
+				var off = -( new DOMMatrixReadOnly( m ) ).m41;   // CSS translateX is negative; store positive
+				if ( seqW > 0 ) { off = ( ( off % seqW ) + seqW ) % seqW; }
+				return off;
+			} catch ( e ) { return 0; }
+		}
+		// Snapshot the live offset off the CSS animation, then KILL the animation so
+		// JS-written transform actually takes effect. CSS animations live in their own
+		// cascade origin ABOVE inline styles — pausing isn't enough (the paused frame
+		// still owns the property). Setting animation-name: none releases it, while
+		// leaving animation-delay / the duration set inline for the hand-back.
+		function takeOverFromCSS() {
+			offset = readCssOffset();
+			// Preempt the next paint with the same offset, so the kill+rAF gap can't flash.
+			track.style.transform     = 'translateX(' + ( -offset ).toFixed( 2 ) + 'px)';
+			track.style.animationName = 'none';
+			cssDriven = false;
+			lastFrame = 0;
+			if ( ! raf ) { raf = requestAnimationFrame( frame ); }
+		}
+		// Hand the crawl back: seek the CSS animation to the current pixel offset via
+		// a negative animation-delay, then clear the inline animation-name so the CSS
+		// rule's `ticker-crawl` re-asserts and takes over. Because the duration is
+		// seqW / TK_SPEED, delay = -offset / TK_SPEED lands the CSS phase exactly on
+		// offset — no visual jump.
+		function handBackToCSS() {
+			if ( seqW <= 0 ) { return; }
+			track.style.animationDelay = ( -( offset / TK_SPEED ) ) + 's';
+			track.style.animationName  = '';      // clear inline → CSS rule's name applies
+			track.style.transform      = '';      // CSS animation now owns transform
+			cssDriven = true;
+			cancelAnimationFrame( raf );
+			raf = 0;
+			vel = TK_SPEED;
+		}
+		function frame( t ) {
+			var dt = lastFrame ? ( t - lastFrame ) / 1000 : 0;
+			lastFrame = t;
+			if ( dt > 0.05 ) { dt = 0.05; }                                 // clamp tab-switch gaps
+			if ( ! dragging ) {
+				vel = TK_SPEED + ( vel - TK_SPEED ) * Math.exp( -dt / TK_TAU );   // ease to ambient
+				offset += vel * dt;
+				// Settled within ε of ambient — hand the crawl back to CSS and stop rAF.
+				if ( Math.abs( vel - TK_SPEED ) < TK_EPS ) {
+					if ( seqW > 0 ) { offset = ( ( offset % seqW ) + seqW ) % seqW; }
+					handBackToCSS();
+					return;
+				}
+			}
+			if ( seqW > 0 ) {
+				offset %= seqW;
+				if ( offset < 0 ) { offset += seqW; }
+			}
+			track.style.transform = 'translateX(' + ( -offset ).toFixed( 2 ) + 'px)';
+			raf = requestAnimationFrame( frame );
+		}
+		function start( width ) {
+			seqW = width;
+			if ( tkReduce ) { return; }                                     // CSS rule disables animation
+			if ( seqW > 0 ) { track.style.setProperty( durProp, ( seqW / TK_SPEED ) + 's' ); }
+			// Mid-scrub or mid-flick: keep rAF in control by killing the CSS animation
+			// outright (animation-name: none releases the cascade so JS transform wins).
+			if ( dragging || ( raf && Math.abs( vel - TK_SPEED ) >= TK_EPS ) ) {
+				track.style.animationName = 'none';
+				cssDriven = false;
+				if ( ! raf ) { lastFrame = 0; raf = requestAnimationFrame( frame ); }
+			} else {
 				handBackToCSS();
-				return;
 			}
 		}
-		if ( tkSeqW > 0 ) {
-			tkOffset %= tkSeqW;
-			if ( tkOffset < 0 ) { tkOffset += tkSeqW; }
+		function down( x ) {
+			dragging = true;
+			// Coming off the ambient CSS crawl — snapshot the live phase before pausing it.
+			if ( cssDriven ) { takeOverFromCSS(); }
+			dragX = x; dragOff = offset;
+			moveX = x; moveT = Date.now();
+			vel = 0;
 		}
-		tickerTrack.style.transform = 'translateX(' + ( -tkOffset ).toFixed( 2 ) + 'px)';
-		tkRAF = requestAnimationFrame( tkFrame );
-	}
-	function startTickerMotion() {
-		if ( tkReduce || ! tickerTrack ) { return; }                   // CSS rule disables animation
-		if ( tkSeqW > 0 ) {
-			tickerTrack.style.setProperty( '--ticker-dur', ( tkSeqW / TK_SPEED ) + 's' );
+		function move( x ) {
+			if ( ! dragging ) { return; }
+			offset = dragOff - ( x - dragX );                              // finger right → reveal earlier items
+			var now = Date.now(), dtt = ( now - moveT ) / 1000;
+			if ( dtt > 0 ) {                                                // flick speed = opposite of the finger
+				vel = Math.max( -TK_VMAX, Math.min( TK_VMAX, -( x - moveX ) / dtt ) );
+			}
+			moveX = x; moveT = now;
 		}
-		// Mid-scrub or mid-flick: keep rAF in control by killing the CSS animation
-		// outright (animation-name: none releases the cascade so JS transform wins).
-		if ( tkDragging || ( tkRAF && Math.abs( tkVel - TK_SPEED ) >= TK_EPS ) ) {
-			tickerTrack.style.animationName = 'none';
-			tkCssDriven = false;
-			if ( ! tkRAF ) { tkLastFrame = 0; tkRAF = requestAnimationFrame( tkFrame ); }
-		} else {
-			handBackToCSS();
+		function up() {
+			dragging = false;          // the loop now decays vel (the flick) back to TK_SPEED
+			lastFrame = 0;             // skip a dt spike on the first post-release frame
 		}
-	}
-	function tkDown( x ) {
-		tkDragging = true;
-		// Coming off the ambient CSS crawl — snapshot the live phase before pausing it.
-		if ( tkCssDriven ) { takeOverFromCSS(); }
-		tkDragX = x; tkDragOff = tkOffset;
-		tkMoveX = x; tkMoveT = Date.now();
-		tkVel = 0;
-	}
-	function tkMove( x ) {
-		if ( ! tkDragging ) { return; }
-		tkOffset = tkDragOff - ( x - tkDragX );                        // finger right → reveal earlier items
-		var now = Date.now(), dtt = ( now - tkMoveT ) / 1000;
-		if ( dtt > 0 ) {                                                // flick speed = opposite of the finger
-			tkVel = Math.max( -TK_VMAX, Math.min( TK_VMAX, -( x - tkMoveX ) / dtt ) );
+		var el = track.parentNode;
+		if ( el && ! tkReduce ) {
+			el.addEventListener( 'pointerdown', function ( e ) {
+				if ( el.setPointerCapture ) { try { el.setPointerCapture( e.pointerId ); } catch ( err ) {} }
+				down( e.clientX );
+			} );
+			el.addEventListener( 'pointermove',   function ( e ) { move( e.clientX ); } );
+			el.addEventListener( 'pointerup',     up );
+			el.addEventListener( 'pointercancel', up );
 		}
-		tkMoveX = x; tkMoveT = now;
+		return { start: start };
 	}
-	function tkUp() {
-		tkDragging = false;        // the loop now decays tkVel (the flick) back to TK_SPEED
-		tkLastFrame = 0;           // skip a dt spike on the first post-release frame
-	}
-	var tickerEl = tickerTrack && tickerTrack.parentNode;
-	if ( tickerEl && ! tkReduce ) {
-		tickerEl.addEventListener( 'pointerdown', function ( e ) {
-			if ( tickerEl.setPointerCapture ) { try { tickerEl.setPointerCapture( e.pointerId ); } catch ( err ) {} }
-			tkDown( e.clientX );
-		} );
-		tickerEl.addEventListener( 'pointermove',   function ( e ) { tkMove( e.clientX ); } );
-		tickerEl.addEventListener( 'pointerup',     tkUp );
-		tickerEl.addEventListener( 'pointercancel', tkUp );
-	}
+	var mastheadCrawl = tickerTrack ? makeCrawl( tickerTrack, '--ticker-dur' ) : null;
 	lastTime = '';        // re-seed: populate tkTime/tkDate before the first build
 	updateClock();
 	renderTicker();
 	// Brandon loads with font-display:swap, so the first measure can predate it.
-	// tkSeqW is the wrap point now (not just a speed), so a stale width shows as a
+	// The sequence width is the wrap point now (not just a speed), so a stale width shows as a
 	// seam gap — re-measure once the real font is in. (offset is preserved.)
 	if ( document.fonts && document.fonts.ready ) {
 		document.fonts.ready.then( renderTicker ).catch( function () {} );
@@ -3366,6 +3371,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	// day: the next game, counting down. Asked again every minute while it shows.
 	var matchCard   = document.getElementById( 'matchCard' );
 	var matchState  = null;
+	var matchHtml   = '';     // the card as last drawn
 	var matchMinute = '';     // a minute the author typed or tapped (HT, FT); '' = the live one
 
 	function matchTie() {
@@ -3395,7 +3401,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	function renderMatch() {
 		if ( ! matchCard ) { return; }
 		var m = matchState;
-		if ( currentType !== 'match' || ! m ) { matchCard.hidden = true; return; }
+		if ( currentType !== 'match' || ! m ) { matchCard.hidden = true; matchHtml = ''; return; }
 		if ( document.activeElement && document.activeElement.id === 'matchMinute' ) { return; }   // don't redraw under the author's thumb
 		var meta = [ m.competition, m.venue ].filter( Boolean ).map( escHtml ).join( ' · ' );
 		var html;
@@ -3435,10 +3441,17 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 					} ).join( '' ) + '</ol></details>';
 			}
 		}
+		// Same card as last time (the minute's poll found nothing new): leave it, so a
+		// ticker keeps its place and an open list stays as it is.
+		if ( html === matchHtml && ! matchCard.hidden ) { return; }
+		matchHtml = html;
 		var wasOpen = !! matchCard.querySelector( '.match-card__takes[open]' );
 		matchCard.innerHTML = html;
 		matchCard.classList.toggle( 'is-live', m.state === 'live' );
 		matchCard.classList.toggle( 'is-ticker', m.state === 'next' );
+		// Crawl at the masthead ticker's speed: one copy's width at TK_SPEED px/s.
+		var ttTrack = matchCard.querySelector( '.tt-ticker__track' );
+		if ( ttTrack ) { matchCard.hidden = false; makeCrawl( ttTrack, '--tt-dur' ).start( ttTrack.firstChild.getBoundingClientRect().width ); }
 		if ( wasOpen ) { var d = matchCard.querySelector( '.match-card__takes' ); if ( d ) { d.open = true; } }
 		matchCard.hidden = false;
 		updatePostBtn();

@@ -129,10 +129,10 @@ $fluid-max-vw: 820;
 	--violet:   light-dark( oklch(0.55 0.19 310), oklch(0.76 0.18 310) );   /* repost */
 	--magenta:  light-dark( oklch(0.55 0.19 350), oklch(0.76 0.18 350) );   /* rsvp */
 	--charcoal: light-dark(#1A1A1A, #F4EFE6);
-	/* Teletext: the next-game ticker on the Match screen. Pure black and white,
-	   the same in light and dark (a screen within the screen). */
+	/* Teletext: the next-game ticker on the Match screen. Black, and the light paper
+	   for the type, the same in light and dark (a screen within the screen). */
 	--tt-black:  #000;
-	--tt-white:  #FFF;
+	--tt-paper:  #F4EFE6;
 	--teletext:  'Bedstead', ui-monospace, 'SF Mono', Menlo, monospace;
 
 	/* Two-tone risograph: ONE ink per screen, printed on paper. The ink-derived
@@ -2830,11 +2830,16 @@ body::before {
 	flex-direction: row;
 	align-items: stretch;
 	gap: 0;
+	/* Flat and full-bleed: flush with the screen's edges and straight under the kind
+	   strip (out past .compose-fields' padding), no border, corners or shadow. */
+	margin: calc( -1 * var(--space-s) ) calc( -1 * var(--pad-x) ) 0;
 	padding: 0;
 	overflow: hidden;
-	border-color: var(--tt-black);
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
 	background: var(--tt-black);
-	color: var(--tt-white);
+	color: var(--tt-paper);
 	font-family: var(--teletext);
 	font-weight: 400;
 	text-transform: uppercase;
@@ -2845,7 +2850,7 @@ body::before {
 	display: flex;
 	align-items: center;
 	padding: var(--space-xs) var(--space-s);
-	background: var(--tt-white);
+	background: var(--tt-paper);
 	color: var(--tt-black);
 	font-size: var(--step--1);
 }
@@ -2853,6 +2858,11 @@ body::before {
 	flex: 1;
 	min-width: 0;
 	overflow: hidden;
+	/* Draggable like the masthead ticker: horizontal scrub/flick, vertical scroll passes. */
+	touch-action: pan-y;
+	cursor: grab;
+	user-select: none;
+	&:active { cursor: grabbing; }
 	display: flex;
 	align-items: center;
 	font-size: var(--step-0);
@@ -2861,12 +2871,13 @@ body::before {
 }
 .tt-ticker__track {
 	display: inline-flex;
-	animation: tt-crawl 28s linear infinite;
+	/* The masthead ticker's own crawl and speed: JS sets --tt-dur = one sequence's
+	   width / TK_SPEED (24px/s). */
+	animation: ticker-crawl var(--tt-dur, 24s) linear infinite;
 
 	> span { padding-inline: var(--space-s) var(--space-xl); }
 	.tt-sep { padding-inline: var(--space-s); }
 }
-@keyframes tt-crawl { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
 	.tt-ticker { white-space: normal; padding-block: var(--space-xs); }
 	.tt-ticker__track { animation: none; display: block; }
