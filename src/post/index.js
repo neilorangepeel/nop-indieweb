@@ -3401,12 +3401,17 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		var html;
 		if ( m.state === 'none' ) {
 			html = '<p class="match-card__kicker">' + escHtml( __( 'No game scheduled' ) ) + '</p>';
-		} else if ( m.state === 'next' || m.state === 'today' ) {
-			var today = m.state === 'today';
-			html = '<p class="match-card__kicker">' + ( today ? '<span class="match-card__live">' + escHtml( __( 'Match day' ) ) + '</span> ' : escHtml( __( 'Next game' ) ) + ' · ' ) + escHtml( untilKickoff( m.kickoff ) ) + '</p>'
+		} else if ( m.state === 'next' ) {
+			// A teletext ticker: the fixture crawls past behind a fixed label (two copies for a seamless loop).
+			var line = [ m.home + ' v ' + m.away, m.competition, m.venue, koTime( m.kickoff ), untilKickoff( m.kickoff ) ].filter( Boolean )
+				.map( function ( t ) { return '<span class="tt-item">' + escHtml( t ) + '</span>'; } ).join( '<span class="tt-sep" aria-hidden="true">·</span>' );
+			html = '<p class="tt-label">' + escHtml( __( 'Next match' ) ) + '</p>'
+				+ '<div class="tt-ticker"><p class="tt-ticker__track"><span>' + line + '</span><span aria-hidden="true">' + line + '</span></p></div>';
+		} else if ( m.state === 'today' ) {
+			html = '<p class="match-card__kicker"><span class="match-card__live">' + escHtml( __( 'Match day' ) ) + '</span> ' + escHtml( untilKickoff( m.kickoff ) ) + '</p>'
 				+ '<p class="match-card__teams">' + escHtml( m.home ) + ' <span class="match-card__v">v</span> ' + escHtml( m.away ) + '</p>'
 				+ '<p class="match-card__meta">' + meta + ' · ' + escHtml( koTime( m.kickoff ) ) + '</p>'
-				+ ( today ? '<button type="button" class="match-card__start" id="matchStart">' + escHtml( __( 'Start match' ) ) + '</button>' : '' );
+				+ '<button type="button" class="match-card__start" id="matchStart">' + escHtml( __( 'Start match' ) ) + '</button>';
 		} else {
 			var pre   = ! m.minute && ! m.finished && m.kickoff * 1000 > Date.now();
 			var clock = m.finished ? __( 'Full time' ) : ( pre ? untilKickoff( m.kickoff ) : minuteMark( m.minute ) );
@@ -3433,6 +3438,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 		var wasOpen = !! matchCard.querySelector( '.match-card__takes[open]' );
 		matchCard.innerHTML = html;
 		matchCard.classList.toggle( 'is-live', m.state === 'live' );
+		matchCard.classList.toggle( 'is-ticker', m.state === 'next' );
 		if ( wasOpen ) { var d = matchCard.querySelector( '.match-card__takes' ); if ( d ) { d.open = true; } }
 		matchCard.hidden = false;
 		updatePostBtn();

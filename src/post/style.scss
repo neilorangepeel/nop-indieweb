@@ -129,6 +129,11 @@ $fluid-max-vw: 820;
 	--violet:   light-dark( oklch(0.55 0.19 310), oklch(0.76 0.18 310) );   /* repost */
 	--magenta:  light-dark( oklch(0.55 0.19 350), oklch(0.76 0.18 350) );   /* rsvp */
 	--charcoal: light-dark(#1A1A1A, #F4EFE6);
+	/* Teletext: the next-game ticker on the Match screen. Pure black and white,
+	   the same in light and dark (a screen within the screen). */
+	--tt-black:  #000;
+	--tt-white:  #FFF;
+	--teletext:  'Bedstead', ui-monospace, 'SF Mono', Menlo, monospace;
 
 	/* Two-tone risograph: ONE ink per screen, printed on paper. The ink-derived
 	   tokens live on .app (not here) so they re-resolve with the per-type --ink;
@@ -2816,4 +2821,56 @@ body::before {
 	li > span { @extend %caps-label; min-width: 3ch; }
 	a { color: inherit; text-decoration: none; }
 	.match-card__edit { @extend %caps-label; text-decoration: underline; flex-shrink: 0; }
+}
+
+/* Next game as a teletext ticker: a black band, the fixture crawling past in the
+   teletext face, white on black, behind a fixed inverse label. Still, and wrapped, for anyone who
+   asks for less motion. */
+.match-card.is-ticker {
+	flex-direction: row;
+	align-items: stretch;
+	gap: 0;
+	padding: 0;
+	overflow: hidden;
+	border-color: var(--tt-black);
+	background: var(--tt-black);
+	color: var(--tt-white);
+	font-family: var(--teletext);
+	font-weight: 400;
+	text-transform: uppercase;
+	letter-spacing: 0;
+}
+.tt-label {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	padding: var(--space-xs) var(--space-s);
+	background: var(--tt-white);
+	color: var(--tt-black);
+	font-size: var(--step--1);
+}
+.tt-ticker {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	font-size: var(--step-0);
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.tt-ticker__track {
+	display: inline-flex;
+	animation: tt-crawl 28s linear infinite;
+
+	> span { padding-inline: var(--space-s) var(--space-xl); }
+	.tt-sep { padding-inline: var(--space-s); }
+}
+@keyframes tt-crawl { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+	.tt-ticker { white-space: normal; padding-block: var(--space-xs); }
+	.tt-ticker__track { animation: none; display: block; }
+	.tt-item { display: block; }
+	.tt-sep { display: none; }
+	.tt-ticker__track > span[aria-hidden] { display: none; }
 }

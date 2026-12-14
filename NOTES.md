@@ -7,6 +7,15 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
+
+## /post: next match as a teletext ticker (14 Dec 2026, local only)
+
+- Off match day the Match screen shows a black ticker: a fixed inverse NEXT MATCH label and the
+  fixture (teams · competition · ground · date and KO · countdown) crawling past in Bedstead, a
+  public-domain teletext face (assets/fonts/bedstead, 4.7 KB WOFF2 subset; README there). Black and
+  white only (Neil: no colours); tokens `--tt-black`, `--tt-white`, `--teletext` in the app's token
+  block. Reduced motion: still, one item per line. Match-day and live cards unchanged.
+
 ## 0.13.0 live (14 Dec 2026)
 
 - **14 Dec 2026:** deployed 00930e5 (0.13.0) to production (`plugins/nop-indieweb`); verified the

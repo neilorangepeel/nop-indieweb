@@ -365,7 +365,6 @@ class Posting_Page {
 			'VAR' => __( 'VAR', 'nop-indieweb' ),
 			'Tomorrow' => __( 'Tomorrow', 'nop-indieweb' ),
 			'Under way' => __( 'Under way', 'nop-indieweb' ),
-			'Next game' => __( 'Next game', 'nop-indieweb' ),
 			'Full time' => __( 'Full time', 'nop-indieweb' ),
 			'Minute' => __( 'Minute', 'nop-indieweb' ),
 			'Edit' => __( 'Edit', 'nop-indieweb' ),
@@ -388,6 +387,7 @@ class Posting_Page {
 			'Your take joins the match at' => __( 'Your take joins the match at', 'nop-indieweb' ),
 			/* translators: %s: time until kick-off, e.g. 3h 05m */
 			'Kick-off in %s' => __( 'Kick-off in %s', 'nop-indieweb' ),
+			'Next match' => __( 'Next match', 'nop-indieweb' ),
 			'Dismiss' => __( 'Dismiss', 'nop-indieweb' ),
 		];
 	}
@@ -721,6 +721,8 @@ foreach ( [ '500', '700', '800' ] as $weight ) {
 		absint( $weight ), esc_url( $font_dir )
 	);
 }
+// Bedstead (public domain teletext face) for the next-match ticker; tiny, loaded only when used.
+printf( '@font-face{font-family:"Bedstead";font-weight:400;font-style:normal;font-display:swap;src:url("%s/bedstead/bedstead.woff2") format("woff2")}' . "\n", esc_url( $this->font_base_uri() ) );
 foreach ( [ '700', '800' ] as $weight ) {
 	printf(
 		'@font-face{font-family:"Brandon Text Condensed";font-weight:%1$d;font-style:normal;font-display:swap;src:url("%2$s/brandon-text-condensed_normal_%1$d.woff2") format("woff2")}' . "\n",
