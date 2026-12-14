@@ -4,6 +4,18 @@ Read this first on any Mac. Newest entries at the top. Longer-term plans live
 in ROADMAP.md, how to work here in CLAUDE.md.
 
 
+
+## Dev: this season's matches backfilled (14 Dec 2026)
+
+- On dev (blog 28) created match posts 24975–24998: all 24 Boro games played 2026-27 (7 Aug –
+  12 Dec), author user 1, dated at kick-off, synced from ESPN (score, HT, events, line-ups),
+  status ft. No closing takes (full_time skips matches over a day old). The 5 Cardiff #UTB notes
+  (24864–24871) gathered as takes on 24988. Only Cardiff had #UTB notes on dev/live; the Preston
+  takes exist only locally. Dev reaches ESPN (fixture lookup worked).
+- Seen on dev: "FULL TIMEEFL" and "BOROT. CONWAY": the space between inline parts is lost there
+  (fine locally). Likely SiteGround's HTML minify collapsing whitespace: fix in the theme with a
+  margin or a separator, not a space.
+
 ## To do: Boro highlights (Neil, 13 Dec)
 
 - Once Boro's official YouTube channel posts a match's highlights, add the video to the match post
