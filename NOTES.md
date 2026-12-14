@@ -6,6 +6,21 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
+
+## 0.13.0 live (14 Dec 2026)
+
+- **14 Dec 2026:** deployed 00930e5 (0.13.0) to production (`plugins/nop-indieweb`); verified the
+  server checkout and plugin version, home and Logbook 200 with no errors, /post redirects to
+  login, match + match/start routes live. DB backup first:
+  `~/backups/neilrocks-db-20261214-pre-nop-0.13.sql.gz` (26 MB, gzip -t ok).
+- Data scripts on live, **dry run only so far** (waiting on Neil):
+  - retire-categories-except-work: 13 categories, 18,064 post links (Journal 15,004), 13 service
+    settings; Work has 0 posts on live.
+  - merge-subjects: 185 tags into subjects (1,324 links), 1,340 deleted, 43 kept (23 places,
+    20 unsorted).
+  - Not run: seed-cameras (no dry run; placeholder photos, Instax image copyrighted) and
+    assign-cameras (needs the camera posts). Waiting on Neil's camera answers.
+
 ## /post: Match kind and Start match (14 Dec 2026, local only)
 
 - Match is now a kind tile on /post (ink: charcoal). The match card shows only on the Match
