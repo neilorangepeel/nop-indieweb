@@ -4,7 +4,7 @@ Tags: indieweb, micropub, webmention, indieauth, posse
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.13.2
+Stable tag: 0.14.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,11 @@ Yes. It ships block templates for each post kind and registers its blocks for Fu
 In the plugin's settings option, which is stored with autoloading disabled so the credentials are not loaded into memory on every request.
 
 == Changelog ==
+
+= 0.14.0 =
+* Syndication follows the post's kind when it doesn't pick platforms: bookmarks, quotes, watches, likes, listens, collection items, exercise and reposts stay on the site; checkins go out only with a photo. Skips are recorded on the post. /post and the editor sidebar pre-tick from the same defaults.
+* Replies go only where they thread under their target (Mastodon, Bluesky); Tumblr no longer takes replies.
+* AI crawler setting blocks training crawlers only; agents fetching a page for a person are let in.
 
 = 0.13.2 =
 * /post: the next-match ticker is flat and full-width under the kind strip, paper on black, crawls at the masthead ticker's speed and can be dragged or flicked like it (one shared crawl).
