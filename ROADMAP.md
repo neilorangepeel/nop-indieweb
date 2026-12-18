@@ -132,12 +132,23 @@ Today's syndicators run on every published post if globally enabled. New policy:
 | collection | CHOICE | CHOICE | CHOICE | N/A |
 | workout | OFF | OFF | N/A | N/A |
 
-**Open decision points before building:**
+**Decisions (Neil, 18 Dec 2026).** These replace the matrix above where they differ:
 
-1. Bookmarks → Mastodon/Bluesky: default ON or OFF?
-2. Watches → Mastodon/Bluesky: default ON or OFF? (Letterboxd has its own audience.)
-3. Reposts → native boost via Mastodon's reblog API, or regular toot with URL? Native is cleaner but a new code path.
-4. Cross-platform replies: should a reply written for a Mastodon thread also go to Bluesky? Default no.
+- **Automatic (default ON):** article, note, photo, video, RSVP; checkin **only when it has a
+  photo** (featured image or a photo in the content).
+- **Site only by default (still sendable per post):** bookmark, quote, watch, like, listen,
+  collection, exercise, and checkins without a photo.
+- **Reposts:** native boost (Mastodon `reblog`, Bluesky `app.bsky.feed.repost`) when the target is
+  on that platform; otherwise site only. Never a "Reposted" post with a link card.
+- **Replies:** only to the platform the reply target lives on, threaded under it (provenance).
+  Replies to other sites stay on the site.
+- Match takes keep their own threading (unchanged).
+
+**Build notes (least code):** the defaults live in code as one kind → on/off map with a filter,
+not a Kinds × Platforms settings screen. Precedence: provenance rule, then the per-post
+selection (`nop_indieweb_syndicate_to`), then the kind default. The editor panel and /post
+should pre-tick from the same default so what you see is what goes out. Replies and reposts
+need the target's platform from its URL (`resolve_url()` already maps syndication URLs).
 
 **Implementation:** ~10 lines in `Syndicator_Base::syndicate()` for the decision tree, plus a settings UI for the matrix. Small build, big behaviour change.
 
