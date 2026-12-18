@@ -30,6 +30,13 @@ class Syndication_Manager {
 		4 => 2 * HOUR_IN_SECONDS,
 	];
 
+	/**
+	 * Kinds that stay on the site unless the post picks its platforms (decided 18 Dec 2026).
+	 * Everything else goes out by default; a checkin goes out only with a photo. Reposts
+	 * wait for native boosts rather than going out as a link post.
+	 */
+	public const SITE_ONLY_KINDS = [ 'bookmark', 'quote', 'watch', 'like', 'listen', 'collection', 'camera', 'exercise', 'repost' ];
+
 	/** @var Syndicator_Base[] */
 	private array $syndicators;
 
@@ -123,7 +130,9 @@ class Syndication_Manager {
 			return;
 		}
 
-		$targets = $this->resolve_targets( $post_id );
+		$targets  = $this->resolve_targets( $post_id );
+		$selected = get_post_meta( $post_id, 'nop_indieweb_syndicate_to', true );
+		$explicit = is_array( $selected ) && $selected;
 
 		// Don't POSSE backdated posts: a historical import/backfill (e.g. re-syndicated
 		// old check-ins via micropub) must not flood networks as if it were happening now.
@@ -138,21 +147,17 @@ class Syndication_Manager {
 		$published = (int) get_post_time( 'U', true, $post_id );
 		$max_age   = (int) apply_filters( 'nop_indieweb_syndicate_max_age', DAY_IN_SECONDS, $post_id );
 		if ( $published && ( time() - $published ) > $max_age ) {
-			foreach ( $this->syndicators as $syndicator ) {
-				if ( ! in_array( $syndicator->slug(), $targets, true ) ) {
-					continue;
-				}
-				$this->update_status( $post_id, $syndicator->slug(), [
-					'state'   => 'skipped',
-					'reason'  => 'backdated',
-					'error'   => sprintf(
-						/* translators: %s: human-readable age, e.g. "3 days" */
-						__( 'Skipped — published %s ago, past the backdate cutoff.', 'nop-indieweb' ),
-						human_time_diff( $published )
-					),
-					'updated' => time(),
-				] );
-			}
+			$this->skip_targets( $post_id, $targets, 'backdated', sprintf(
+				/* translators: %s: human-readable age, e.g. "3 days" */
+				__( 'Skipped — published %s ago, past the backdate cutoff.', 'nop-indieweb' ),
+				human_time_diff( $published )
+			) );
+			return;
+		}
+
+		// Kind default: only when the post didn't pick its own platforms.
+		if ( ! $explicit && ! self::goes_out_by_default( $post_id ) ) {
+			$this->skip_targets( $post_id, $targets, 'kind', __( 'Skipped — this kind stays on the site unless you pick platforms for it.', 'nop-indieweb' ) );
 			return;
 		}
 
@@ -161,6 +166,39 @@ class Syndication_Manager {
 				$this->queue( $post_id, $syndicator->slug(), 1 );
 			}
 		}
+	}
+
+	/** Journals a skip for each target, so the decision shows on the post. */
+	private function skip_targets( int $post_id, array $targets, string $reason, string $message ): void {
+		foreach ( $this->syndicators as $syndicator ) {
+			if ( in_array( $syndicator->slug(), $targets, true ) ) {
+				$this->update_status( $post_id, $syndicator->slug(), [
+					'state'   => 'skipped',
+					'reason'  => $reason,
+					'error'   => $message,
+					'updated' => time(),
+				] );
+			}
+		}
+	}
+
+	/** Whether a post with no platform selection of its own goes out, by its kind. */
+	public static function goes_out_by_default( int $post_id ): bool {
+		$kind = (string) get_post_meta( $post_id, 'nop_indieweb_post_kind', true );
+		$out  = 'checkin' === $kind
+			? self::has_photo( $post_id )
+			: ! in_array( $kind, self::SITE_ONLY_KINDS, true );
+		return (bool) apply_filters( 'nop_indieweb_syndicate_by_default', $out, $post_id, $kind );
+	}
+
+	/** Swarm photos sit in meta before the photo blocks are added, so check both. */
+	private static function has_photo( int $post_id ): bool {
+		return has_post_thumbnail( $post_id )
+			|| (bool) get_post_meta( $post_id, 'nop_indieweb_photos', true )
+			|| (bool) get_post_meta( $post_id, 'nop_indieweb_photo_ids', true )
+			|| has_block( 'core/image', $post_id )
+			|| has_block( 'core/gallery', $post_id )
+			|| has_block( 'nop-indieweb/photos', $post_id );
 	}
 
 	/**

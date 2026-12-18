@@ -86,6 +86,10 @@ abstract class Mastodon_Compatible_Syndicator extends Syndicator_Base {
 		$in_reply_to = '' !== $thread
 			? ( preg_match( '~/(\d+)/?$~', $thread, $m ) ? $m[1] : '' )
 			: $this->resolve_reply_status_id( $post_id, $target, $instance, $token );
+		// A reply goes only where it threads under its target; otherwise it stays on the site.
+		if ( '' === $in_reply_to && 'reply' === (string) get_post_meta( $post_id, 'nop_indieweb_post_kind', true ) ) {
+			return '';
+		}
 		$suffix      = '' !== $in_reply_to ? '' : $link;
 
 		// URLs count as a flat 23 chars on Mastodon-compatible APIs regardless of

@@ -1171,11 +1171,17 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 	// Targets are inlined server-side (NOP.syndicateTo) — no fetch needed.
 
 	// Re-rendered whenever the kind changes: photo-only targets (Pixelfed) only
-	// appear on photo posts. Preserves the visitor's tick state across switches.
+	// appear on photo posts. A new kind starts from its default (site-only kinds
+	// unticked); re-rendering the same kind keeps the visitor's ticks.
+	var syndicatorsKind = null;
 	function renderSyndicators() {
 		var box  = document.getElementById( 'syndicators' );
 		var prev = {};
-		box.querySelectorAll( 'input[type=checkbox]' ).forEach( function (cb) { prev[ cb.value ] = cb.checked; } );
+		if ( syndicatorsKind === currentType ) {
+			box.querySelectorAll( 'input[type=checkbox]' ).forEach( function (cb) { prev[ cb.value ] = cb.checked; } );
+		}
+		syndicatorsKind = currentType;
+		var byDefault = ( NOP.siteOnlyKinds || [] ).indexOf( currentType ) === -1;
 
 		var synTo = ( NOP.syndicateTo || [] ).filter( function (s) {
 			return ! s.kinds || s.kinds.indexOf( currentType ) !== -1;
@@ -1186,7 +1192,7 @@ import { ordinal, tkDur, parseShareParams } from './lib';
 			return;
 		}
 		box.innerHTML = synTo.map( function (s) {
-			var checked = ( s.uid in prev ) ? prev[ s.uid ] : true;
+			var checked = ( s.uid in prev ) ? prev[ s.uid ] : byDefault;
 			return '<label class="stamp">'
 				+ '<input type="checkbox" class="sr-only" value="' + escHtml( s.uid ) + '"' + ( checked ? ' checked' : '' ) + '>'
 				+ '<span class="stamp__face">' + escHtml( s.name ) + '</span>'

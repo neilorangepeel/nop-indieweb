@@ -27,11 +27,11 @@ class Syndicator_Tumblr extends Syndicator_Base {
 			&& '' !== $opt( 'blog_identifier' );
 	}
 
-	// Reaction kinds have no NPF equivalent worth posting; everything else maps to
-	// a text/photo/link/quote post.
+	// Reaction kinds have no NPF equivalent worth posting, and a reply can't thread
+	// here; everything else maps to a text/photo/link/quote post.
 	protected function supports_post( int $post_id ): bool {
 		$kind = (string) get_post_meta( $post_id, 'nop_indieweb_post_kind', true );
-		return ! in_array( $kind, [ 'like', 'rsvp', 'listen' ], true );
+		return ! in_array( $kind, [ 'like', 'rsvp', 'listen', 'reply' ], true );
 	}
 
 	protected function owns_url( string $url ): bool {

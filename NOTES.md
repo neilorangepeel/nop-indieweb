@@ -8,6 +8,25 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
+## Syndication policy step 1 (18 Dec 2026, local, develop)
+
+- Posts with no platform selection of their own now follow their kind
+  (`Syndication_Manager::SITE_ONLY_KINDS`): bookmark, quote, watch, like, listen, collection,
+  camera, exercise and repost stay on the site; checkins go out only with a photo (thumbnail,
+  `nop_indieweb_photos`/`_photo_ids` meta, or an image/gallery/photos block). Skips are
+  journalled (`reason: kind`) so the post shows why. Filter: `nop_indieweb_syndicate_by_default`.
+- Replies go only where they thread: Mastodon and Bluesky return "doesn't apply" when the target
+  can't be resolved on that platform; Tumblr no longer takes replies.
+- /post starts each kind from its default ticks (keeps your ticks while the kind stays the same);
+  the editor sidebar starts site-only kinds unticked. A checkin in the editor shows ticked and the
+  server applies the photo rule.
+- Checked: PHPUnit 95, PHPStan clean, lint clean, /post smoke 8/8; publish cases with a stand-in
+  platform (like skipped, like with a pick sent, note sent, note "none" silent, checkin without
+  photo skipped, with photo sent); /post ticks per kind with stand-in platforms. Not checked: the
+  editor sidebar in a browser (no platforms switched on locally) and real reply threading
+  (needs the live accounts).
+- Next: step 2, native boosts for reposts (Mastodon reblog, Bluesky repost).
+
 ## AI-era review: roadmap reordered + AI policy split (18 Dec 2026, local, develop)
 
 - `block_ai_training` now blocks training crawlers only. Removed from the list: ChatGPT-User,

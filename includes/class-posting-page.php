@@ -1219,6 +1219,7 @@ window.NOP = {
 		syndicationRetryUrl: <?php echo wp_json_encode( $syndication_retry_url ); ?>,
 		tagsUrl:     <?php echo wp_json_encode( $tags_url ); ?>,
 		syndicateTo: <?php echo wp_json_encode( $syndicate_to ); ?>,
+		siteOnlyKinds: <?php echo wp_json_encode( \NOP\IndieWeb\Syndication\Syndication_Manager::SITE_ONLY_KINDS ); ?>,
 		kindInfo:    <?php echo wp_json_encode( $kind_info ); ?>,
 		nextId:      <?php echo wp_json_encode( $next_id ); ?>,
 		postsToday:  <?php echo wp_json_encode( $posts_today ); ?>,

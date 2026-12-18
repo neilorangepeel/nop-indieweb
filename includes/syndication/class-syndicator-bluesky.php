@@ -167,6 +167,9 @@ class Syndicator_Bluesky extends Syndicator_Base {
 		// as a native quote card. Both are null unless the target resolves to a
 		// Bluesky post — non-Bluesky responses keep their link card.
 		$reply_ref = $this->build_reply_ref( $post_id );
+		if ( ! $reply_ref && 'reply' === (string) get_post_meta( $post_id, 'nop_indieweb_post_kind', true ) ) {
+			return ''; // A reply goes only where it threads under its target.
+		}
 		$quote_ref = $this->build_quote_ref( $post_id );
 
 		// The post's own media embed (video wins over images), or null.

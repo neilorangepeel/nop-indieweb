@@ -2,7 +2,7 @@
  * Syndication panel — block editor sidebar.
  *
  * Before publish: a checkbox per enabled syndicator (Mastodon, Bluesky).
- * Checked by default. Unchecking persists to nop_indieweb_syndicate_to meta,
+ * Checked by default, unchecked for kinds that stay on the site. Unchecking persists to nop_indieweb_syndicate_to meta,
  * which the syndication manager reads on publish to skip that platform.
  *
  * After publish: a per-platform delivery status view driven by the
@@ -28,6 +28,7 @@
 	var sprintf     = i18n.sprintf;
 
 	var syndicators = window.nopIndiewebSyndication ? window.nopIndiewebSyndication.syndicators : [];
+	var siteOnlyKindIds = ( window.nopIndiewebSyndication && window.nopIndiewebSyndication.siteOnlyKindIds ) || [];
 
 	if ( ! syndicators.length ) {
 		return;
@@ -196,6 +197,10 @@
 			return select( 'core/editor' ).getEditedPostAttribute( 'meta' ) || {};
 		}, [] );
 
+		var kindIds = useSelect( function ( select ) {
+			return select( 'core/editor' ).getEditedPostAttribute( 'nop_kind' ) || [];
+		}, [] );
+
 		var editPostFn = useDispatch( 'core/editor' ).editPost;
 
 		var status = useSelect( function ( select ) {
@@ -217,13 +222,15 @@
 
 		var selected = meta['nop_indieweb_syndicate_to'];
 		// 'none' is the explicit "this site only" sentinel — show nothing checked.
-		// An empty/missing selection defaults to all syndicators.
+		// An empty/missing selection follows the kind: all syndicators, or none for
+		// a site-only kind (a checkin's photo rule is decided on the server).
 		var isNone = Array.isArray( selected ) && selected.indexOf( 'none' ) !== -1;
+		var siteOnly = kindIds.some( function ( id ) { return siteOnlyKindIds.indexOf( id ) !== -1; } );
 		var activeTargets = isNone
 			? []
 			: ( Array.isArray( selected ) && selected.length )
 				? selected
-				: syndicators.map( function ( s ) { return s.slug; } );
+				: siteOnly ? [] : syndicators.map( function ( s ) { return s.slug; } );
 
 		function toggle( slug, checked ) {
 			var next = checked

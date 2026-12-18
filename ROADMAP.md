@@ -152,7 +152,9 @@ need the target's platform from its URL (`resolve_url()` already maps syndicatio
 
 **Implementation:** ~10 lines in `Syndicator_Base::syndicate()` for the decision tree, plus a settings UI for the matrix. Small build, big behaviour change.
 
-**Status:** the per-post override slice now exists — a `nop_indieweb_skip_syndication` meta flag short-circuits `Syndication_Manager::syndicate()`, and Swarm sets it automatically for private check-ins (Micropub `visibility=private`). The provenance rule and the per-kind matrix are still to build.
+**Status (18 Dec 2026):** step 1 built on develop: kind defaults (`Syndication_Manager::SITE_ONLY_KINDS`, `goes_out_by_default()`, filter `nop_indieweb_syndicate_by_default`), checkin photo rule, replies only where they thread, editor panel + /post pre-tick. Step 2, native boosts for reposts, is next; reposts stay on the site until then.
+
+Earlier: the per-post override slice now exists — a `nop_indieweb_skip_syndication` meta flag short-circuits `Syndication_Manager::syndicate()`, and Swarm sets it automatically for private check-ins (Micropub `visibility=private`). The provenance rule and the per-kind matrix are still to build.
 
 ### Time-based unified archives
 

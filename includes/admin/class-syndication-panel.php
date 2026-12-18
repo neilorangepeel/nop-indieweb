@@ -52,7 +52,12 @@ class Syndication_Panel {
 		);
 
 		wp_localize_script( 'nop-indieweb-syndication-panel', 'nopIndiewebSyndication', [
-			'syndicators' => $syndicators,
+			'syndicators'     => $syndicators,
+			// Term ids of kinds that stay on the site by default, so the boxes start unticked.
+			'siteOnlyKindIds' => array_values( array_filter( array_map(
+				fn( $slug ) => (int) ( get_term_by( 'slug', $slug, 'nop_kind' )->term_id ?? 0 ),
+				Syndication_Manager::SITE_ONLY_KINDS
+			) ) ),
 		] );
 	}
 }
