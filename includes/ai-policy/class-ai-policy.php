@@ -26,6 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Apple Intelligence training without affecting Google Search or Siri/Spotlight
  * indexing, which use the separate Googlebot / Applebot tokens we leave alone.
  *
+ * Agents that fetch a page because a person asked an assistant about it
+ * (ChatGPT-User, OAI-SearchBot, Claude-User, Claude-SearchBot, Perplexity's
+ * agents, YouBot) are deliberately not listed: they answer questions with a
+ * link back, the way a search engine does, and blocking them makes the site
+ * invisible when someone asks an AI about the author or their work.
+ *
  * Only ever appends to robots.txt — never rewrites the existing rules — so the
  * Sitemap line and the wp-admin block WordPress emits stay intact. The
  * `robots_txt` filter only fires for WordPress's virtual robots.txt, so a site
@@ -44,12 +50,9 @@ class AI_Policy {
 	private const AI_AGENTS = [
 		// OpenAI.
 		'GPTBot',
-		'OAI-SearchBot',
-		'ChatGPT-User',
 		// Anthropic.
 		'ClaudeBot',
 		'anthropic-ai',
-		'Claude-Web',
 		// Google (AI training only — Googlebot search crawling is untouched).
 		'Google-Extended',
 		// Apple (AI training only — Applebot search crawling is untouched).
@@ -62,8 +65,6 @@ class AI_Policy {
 		'FacebookBot',
 		// ByteDance.
 		'Bytespider',
-		// Perplexity.
-		'PerplexityBot',
 		// Amazon.
 		'Amazonbot',
 		// Cohere.
@@ -73,7 +74,6 @@ class AI_Policy {
 		'Omgilibot',
 		'Omgili',
 		'ImagesiftBot',
-		'YouBot',
 		'Timpibot',
 	];
 

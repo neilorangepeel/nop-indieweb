@@ -8,6 +8,21 @@ in ROADMAP.md, how to work here in CLAUDE.md.
 
 
 
+## AI-era review: roadmap reordered + AI policy split (18 Dec 2026, local, develop)
+
+- `block_ai_training` now blocks training crawlers only. Removed from the list: ChatGPT-User,
+  OAI-SearchBot, Claude-Web, PerplexityBot, YouBot (they fetch for a person asking an assistant
+  and link back). Checked local robots.txt: 17 training agents, noai meta unchanged.
+- ROADMAP.md: new "Planned" order agreed with Neil: (1) kind-aware syndication policy,
+  (2) unified date archives → On This Day → yearly review, (3) trusted senders for webmentions,
+  then Vouch, (4) per-kind feeds + JSON Feed, (5) photo provenance line. Parked/rejected items
+  listed under Planned. Bluesky DID-on-domain was already done by DNS TXT; moved to Done.
+- Next: deploy the AI policy change (push develop → dev, then wp-deploy), then start the
+  syndication policy. Open decisions for it are in ROADMAP (bookmarks, watches, reposts,
+  cross-platform replies).
+- Open: SiteGround's bot protection (sgcaptcha) answered a plain curl of /.well-known/ with a
+  captcha page, so it may stop AI fetchers whatever robots.txt says. Worth checking.
+
 ## /post: teletext ticker flat, full-bleed and draggable (14 Dec 2026, live in 0.13.2)
 
 - The next-match ticker: flush with the screen edges straight under the kind strip, flat black, no

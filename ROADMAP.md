@@ -91,6 +91,103 @@ Separate track. Different fields, different URL structure, doesn't belong in the
 
 ## Planned
 
+**Order agreed 18 Dec 2026** (the "AI-era" review: proof you were there, identity on the domain,
+and time). The site's moat is the archive, not the code, so the work goes on showing it, protecting
+it and letting the right machines read it:
+
+1. Kind-aware syndication policy: platform copies are teasers that point home.
+2. Unified date archives, then On This Day, then the yearly review.
+3. Trusted senders for webmentions (then Vouch).
+4. Per-kind feeds and JSON Feed.
+5. Photo provenance line.
+
+Parked from the same review: Threads and Loops syndicators (don't build), Microsub reader,
+"Path to public release", collection formats beyond cameras until they'd be logged. Tumblr and
+Pixelfed syndicators: retire if live data shows they're barely used (check first). Rejected: a
+per-post "how this was made" marker.
+
+### Kind-aware syndication policy
+
+Today's syndicators run on every published post if globally enabled. New policy: **three-layer decision tree.**
+
+1. **Provenance rule (highest, never override):** if `nop_indieweb_platform === <this syndicator's platform>`, skip. Never echo back to source.
+2. **Per-post explicit selection:** if `nop_indieweb_syndicate_to` meta is set (via the Syndication panel or Micropub `mp-syndicate-to`), respect it absolutely.
+3. **Per-kind default matrix:** fallback when no explicit selection. Settings UI is Kinds × Platforms with checkboxes.
+
+**Proposed default matrix** (ON = auto, OFF = never auto, CHOICE = default OFF but easily flipped per post):
+
+| Kind | Mastodon | Bluesky | Pixelfed Feed | Pixelfed Stories |
+|---|---|---|---|---|
+| article | ON | ON | N/A | N/A |
+| note | ON | ON | N/A | N/A |
+| bookmark | CHOICE | CHOICE | N/A | N/A |
+| reply | provenance + CHOICE | provenance + CHOICE | N/A | N/A |
+| like | OFF | OFF | OFF | OFF |
+| repost | ON (boost native) | ON | N/A | N/A |
+| rsvp | CHOICE | CHOICE | N/A | N/A |
+| checkin | OFF | OFF | N/A | N/A |
+| watch | CHOICE | CHOICE | N/A | N/A |
+| listen | OFF | OFF | N/A | N/A |
+| photo | ON | ON | ON | (per story flag) |
+| collection | CHOICE | CHOICE | CHOICE | N/A |
+| workout | OFF | OFF | N/A | N/A |
+
+**Open decision points before building:**
+
+1. Bookmarks → Mastodon/Bluesky: default ON or OFF?
+2. Watches → Mastodon/Bluesky: default ON or OFF? (Letterboxd has its own audience.)
+3. Reposts → native boost via Mastodon's reblog API, or regular toot with URL? Native is cleaner but a new code path.
+4. Cross-platform replies: should a reply written for a Mastodon thread also go to Bluesky? Default no.
+
+**Implementation:** ~10 lines in `Syndicator_Base::syndicate()` for the decision tree, plus a settings UI for the matrix. Small build, big behaviour change.
+
+**Status:** the per-post override slice now exists — a `nop_indieweb_skip_syndication` meta flag short-circuits `Syndication_Manager::syndicate()`, and Swarm sets it automatically for private check-ins (Micropub `visibility=private`). The provenance rule and the per-kind matrix are still to build.
+
+### Time-based unified archives
+
+Make `/YYYY/`, `/YYYY/MM/`, and `/YYYY/MM/DD/` real, browsable pages mixing every post kind (notes, films, checkins, replies, RSVPs, journal) into one chronological timeline. WordPress's default date archives only cover the default post type, so this needs a custom query layer.
+
+Foundation for "On This Day", yearly review automation, and per-kind h-feeds.
+
+### On This Day
+
+Once unified archives exist, a `/on-this-day/` page (or homepage widget) querying everything posted on today's month/day across all years. Trivial once the archive query is right.
+
+### Yearly review automation
+
+Auto-generate the structural skeleton of an annual review post from post-kind counts ("48 checkins, 12 films, 6 articles, 130 notes") for hand-edited prose on top.
+
+### Trusted senders (webmention approval)
+
+AI-written spam webmentions and replies will grow. The approval system already exists
+(`Webmention_Endpoint::insert_webmention()`: `bridgy_only` default auto-approves Bridgy and holds
+the rest, or `auto_all` / `manual_all`). Smallest step that helps: once Neil approves a webmention
+from a domain, later ones from that domain are approved automatically, like WordPress's own
+"comment author must have a previously approved comment". A domain he marks as spam stays held.
+No new UI beyond the normal comment moderation screen. Vouch (below) is the networked version
+for strangers; only worth it if held mentions from unknown sites become a chore.
+
+### Vouch (later, after trusted senders)
+
+Spam-resistance extension to webmention — sender includes a `vouch` URL from a site the receiver already trusts. Quietly gaining traction as fediverse spam worsens. Small change to the webmention endpoint + sender.
+
+### Per-kind h-feeds
+
+Separate RSS/JSON feeds for notes, articles, replies, etc., so readers (and AP followers if we federate natively) can subscribe selectively.
+
+### JSON Feed
+
+Publish JSON Feed alongside RSS for each h-feed.
+
+### Photo provenance line
+
+`Photo_Metadata` strips EXIF from every public file (right, for location privacy) and keeps the
+fields in `image_meta`. Show them: a quiet "taken with" line on photo posts (camera, lens,
+focal length, aperture, shutter, ISO, date; never location), the camera linked to its collection
+post through `nop_indieweb_camera_exif_model`. Proof a real person with a real camera was there,
+without giving away where. Belongs with Phase 5 (Photo kind) but can ship on its own as a block
+or a binding. C2PA content credentials: look at later, not now.
+
 ### Checkin world map (archive)
 
 A world map on the checkins archive showing every Swarm checkin as a pin. (Distinct from the per-post `checkin-map` block already in place, which is a static Geoapify thumbnail for one venue.)
@@ -188,43 +285,6 @@ Inverts the obvious "pull stories from Pixelfed" approach because Pixelfed Stori
 - Verify OAuth scopes — Stories likely need a newer scope than the current syndicator uses.
 
 **Honest principle this expresses:** your site is the constant; Pixelfed Stories is a speakerphone of the moment. Same pattern as Mastodon and Bluesky.
-
-### Kind-aware syndication policy
-
-Today's syndicators run on every published post if globally enabled. New policy: **three-layer decision tree.**
-
-1. **Provenance rule (highest, never override):** if `nop_indieweb_platform === <this syndicator's platform>`, skip. Never echo back to source.
-2. **Per-post explicit selection:** if `nop_indieweb_syndicate_to` meta is set (via the Syndication panel or Micropub `mp-syndicate-to`), respect it absolutely.
-3. **Per-kind default matrix:** fallback when no explicit selection. Settings UI is Kinds × Platforms with checkboxes.
-
-**Proposed default matrix** (ON = auto, OFF = never auto, CHOICE = default OFF but easily flipped per post):
-
-| Kind | Mastodon | Bluesky | Pixelfed Feed | Pixelfed Stories |
-|---|---|---|---|---|
-| article | ON | ON | N/A | N/A |
-| note | ON | ON | N/A | N/A |
-| bookmark | CHOICE | CHOICE | N/A | N/A |
-| reply | provenance + CHOICE | provenance + CHOICE | N/A | N/A |
-| like | OFF | OFF | OFF | OFF |
-| repost | ON (boost native) | ON | N/A | N/A |
-| rsvp | CHOICE | CHOICE | N/A | N/A |
-| checkin | OFF | OFF | N/A | N/A |
-| watch | CHOICE | CHOICE | N/A | N/A |
-| listen | OFF | OFF | N/A | N/A |
-| photo | ON | ON | ON | (per story flag) |
-| collection | CHOICE | CHOICE | CHOICE | N/A |
-| workout | OFF | OFF | N/A | N/A |
-
-**Open decision points before building:**
-
-1. Bookmarks → Mastodon/Bluesky: default ON or OFF?
-2. Watches → Mastodon/Bluesky: default ON or OFF? (Letterboxd has its own audience.)
-3. Reposts → native boost via Mastodon's reblog API, or regular toot with URL? Native is cleaner but a new code path.
-4. Cross-platform replies: should a reply written for a Mastodon thread also go to Bluesky? Default no.
-
-**Implementation:** ~10 lines in `Syndicator_Base::syndicate()` for the decision tree, plus a settings UI for the matrix. Small build, big behaviour change.
-
-**Status:** the per-post override slice now exists — a `nop_indieweb_skip_syndication` meta flag short-circuits `Syndication_Manager::syndicate()`, and Swarm sets it automatically for private check-ins (Micropub `visibility=private`). The provenance rule and the per-kind matrix are still to build.
 
 ### WordPress tags as hashtags on Mastodon and Bluesky
 
@@ -329,31 +389,9 @@ Two blockers before this is buildable:
 
 Same caveat as Mastodon/Pixelfed: Loops is AP-native, so if we ever federate (Bridgy Fed or native AP), a Loops syndicator becomes a duplicate for AP followers and gets pruned. If federation lands before their API does, skip this entirely — Loops users just follow the site.
 
-### Time-based unified archives
-
-Make `/YYYY/`, `/YYYY/MM/`, and `/YYYY/MM/DD/` real, browsable pages mixing every post kind (notes, films, checkins, replies, RSVPs, journal) into one chronological timeline. WordPress's default date archives only cover the default post type, so this needs a custom query layer.
-
-Foundation for "On This Day", yearly review automation, and per-kind h-feeds.
-
-### On This Day
-
-Once unified archives exist, a `/on-this-day/` page (or homepage widget) querying everything posted on today's month/day across all years. Trivial once the archive query is right.
-
-### Yearly review automation
-
-Auto-generate the structural skeleton of an annual review post from post-kind counts ("48 checkins, 12 films, 6 articles, 130 notes") for hand-edited prose on top.
-
-### Per-kind h-feeds
-
-Separate RSS/JSON feeds for notes, articles, replies, etc., so readers (and AP followers if we federate natively) can subscribe selectively.
-
 ### Reply context inline
 
 When rendering a reply post, fetch and display the parent post (author photo, content snippet, link) above our reply so the page stands alone as a readable conversation. We already store the target URL in `class-service-reply.php`; needs mf2 fetch + cache + template.
-
-### Bluesky DID-on-domain
-
-Serve `/.well-known/atproto-did` (or DNS TXT) so `neilorangepeel.com` becomes the Bluesky handle directly — no `bsky.social` middleman. Update the Bluesky syndicator accordingly.
 
 ### Microsub reader endpoint
 
@@ -383,10 +421,6 @@ Play-by-play notes during a football match are good content, but posting each on
 
 **First step:** done: ESPN's feed checked live on Preston v Boro (12 Dec 2026): score, minute, scorers with assists, cards and subs all present.
 
-### Vouch (webmention extension)
-
-Spam-resistance extension to webmention — sender includes a `vouch` URL from a site the receiver already trusts. Quietly gaining traction as fediverse spam worsens. Small change to the webmention endpoint + sender.
-
 ### `/now`, `/colophon`, `/uses` pages
 
 Standard IndieWeb meta-pages. Not really plugin features — likely just theme pages — but worth tracking here so they don't get forgotten.
@@ -394,10 +428,6 @@ Standard IndieWeb meta-pages. Not really plugin features — likely just theme p
 ### Site search
 
 Internal search across all post kinds. Boring but high day-to-day value.
-
-### JSON Feed
-
-Publish JSON Feed alongside RSS for each h-feed.
 
 ### Speaking / events archive
 
@@ -429,6 +459,12 @@ Issues we live with — root cause is in WordPress core, the Gutenberg plugin, o
 
 ## Done
 
+- **2026-12-18 — AI policy: let fetch-for-a-person agents in.** `block_ai_training` no longer
+  blocks agents that fetch a page because someone asked an assistant (ChatGPT-User,
+  OAI-SearchBot, Claude-Web, PerplexityBot, YouBot); they answer with a link back, like a search
+  engine. Training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, …) and the noai meta stay.
+- **Bluesky DID-on-domain (already in place, noted 2026-12-18).** `_atproto.neilorangepeel.com`
+  DNS TXT record points at the account's DID, so the handle is the domain. No plugin code needed.
 - **2026-10-09 — Interactivity API: likes and replies (0.9.19, branch `feature/interactivity-browsing`, not deployed).** Like button + post footer share one `nop-indieweb/likes` store (`assets/js/likes.js`, PHP derived-state closures in `Like_Endpoint::seed_state()` so markup is complete server-side); `nop-like-action.js` deleted; imported likes folded into `like_count()` (fixes the footer count dropping them after a like). Reply form gets a `nop-indieweb/responses` store (`assets/js/responses.js`): posts in place, threads from any Reply link without moving the form (comment-reply.js no longer enqueued), polls `GET /like` (new `responses` count) every 2 min for up to 30 min while visible. Like button, post footer, replies and comment form marked client-navigation compatible; the hand-enqueued responses module is flagged with `add_client_navigation_support_to_script_module()` or the router won't load it. PHPStan clean, PHPUnit 51/51, lint clean, browser-tested (headless Chrome via playwright-core, likes/comments mocked) under orange-peel. **Open before merging:** untested under the live **nop** theme (uses the plugin templates with the post footer); post-footer browser test not re-run after a lint tidy of `share()`.
 - **2026-06-21 — /post drafts + scheduling (commits `4f81188` → `4771aa7`).** Phase 2 of the composer review — the `/post` Micropub client gained scheduled posts and a hybrid drafts library, shipped to prod in three verified slices. **Backend foundation (`4f81188`):** `Syndication_Manager` only hooked `wp_after_insert_post`, so a post becoming published from `future`/`draft` never syndicated — and a Micropub `future` post would even syndicate *early* at creation. Fixed in `syndicate()` with a publish-status guard + an idempotency guard (a status journal means syndication already fired, so the several publish triggers can't double-queue) + a new `transition_post_status` hook for `future|draft|pending → publish`. New `GET /nop-indieweb/v1/drafts` (`Authoring_Routes`) lists the user's draft+future posts. **Scheduling (`91059b9`):** a "Schedule → Post later" ledger toggle reveals date/time (reusing the RSVP native inputs); the client sends `post-status:[publish]` + a UTC `published` (converted from the author's local pick) and the POST button flips to "Schedule". The Micropub *create* path had ignored post-status/published (only *update* honoured them), so `Service_Base::handle()` now applies them before insert (mirroring the `visibility=private` block), **gated to FUTURE dates** so a Swarm check-in's past `published` is untouched — a future date → WP `future` post that syndicates exactly once when cron publishes it. **Hybrid drafts (`d61edee`, `4771aa7`):** Save stores the full `formToPost()` snapshot (incl. photo blobs) in a new IndexedDB `drafts` store (DB bumped to v2 alongside the offline `posts` queue) and mirrors the *text* to a server WP draft (`post-status:draft`) for cross-device; a Drafts button (count badge) opens a slide-up drawer listing local ∪ server (`/v1/drafts`) drafts; reopen restores full fidelity locally (`restoreSnapshot`, now also restoring a scheduled time) or fetches `?q=source` for a server-only draft (kind carried from the drawer row, since the source omits post-kind); publishing a reopened draft creates the real post then deletes both copies; drafts never syndicate (the 2A status guard). **Scope note: photos live in the local draft only — the server mirror is text.** Verified end-to-end locally (the exactly-once syndication matrix; create=future/draft/publish; save→mirror→list→reopen→publish→clear) and on prod (the live Micropub/REST contract for both scheduling and drafts, then purged). See [[project-post-drafts-scheduling]].
 - **2026-06-21 — Proactive syndication-failure surface + backdate guard (`4a11db6`, `f83d62a`).** Outbound syndication failures were only visible by opening the individual post; the Networks dot meant "configured", not "delivering". Added a cheap indexed `nop_indieweb_syndication_failed` flag maintained in `Syndication_Manager::update_status()` (public consts `STATUS_META`/`FAILED_FLAG_META`), a transient-cached `failure_summary()` aggregate, a `GET /nop-indieweb/v1/syndication/health` route (manage_options), a self-resolving admin `notice-warning` ("N posts failed to syndicate → Review", `includes/admin/class-syndication-notice.php`), a `SyndicationHealth` panel atop the Networks settings tab (per-network Healthy/Failing/Off badges + a failed-posts table with per-row Retry reusing the existing retry endpoint), and a `wp nop-indieweb backfill-syndication-flag` CLI to index history — which surfaced **26 real prod failures** (all `mastodon :: HTTP 429` from a historical check-in backfill, since cleared). Root cause of that flood: the Micropub path syndicated regardless of post age, so `Syndication_Manager::syndicate()` gained a **backdate guard** — skip POSSE when `published` is older than a filterable `nop_indieweb_syndicate_max_age` (default `DAY_IN_SECONDS`); a live post lands at ~now so it's unaffected, and the /post offline-queue (which sends no `published`) replays at ~now too. See [[project-syndication-health]].
