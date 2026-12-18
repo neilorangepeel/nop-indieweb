@@ -17,11 +17,15 @@ in ROADMAP.md, how to work here in CLAUDE.md.
   (2) unified date archives → On This Day → yearly review, (3) trusted senders for webmentions,
   then Vouch, (4) per-kind feeds + JSON Feed, (5) photo provenance line. Parked/rejected items
   listed under Planned. Bluesky DID-on-domain was already done by DNS TXT; moved to Done.
-- Next: deploy the AI policy change (push develop → dev, then wp-deploy), then start the
-  syndication policy. Open decisions for it are in ROADMAP (bookmarks, watches, reposts,
+- **18 Dec 2026:** deployed ec9c3c5 to production (`plugins/nop-indieweb`, via dev first);
+  verified server checkout, live robots.txt (17 training agents, fetchers gone), SG cache purged,
+  home and Logbook 200 with no errors (checked from the server: SG's captcha answers outside curl).
+- Next: start the syndication policy. Open decisions for it are in ROADMAP (bookmarks, watches, reposts,
   cross-platform replies).
 - Open: SiteGround's bot protection (sgcaptcha) answered a plain curl of /.well-known/ with a
-  captcha page, so it may stop AI fetchers whatever robots.txt says. Worth checking.
+  captcha page, so it may stop AI fetchers whatever robots.txt says. Worth checking. Neil to send
+  SiteGround a ticket (visitors see it more than once a day; ask to disable it for the site).
+  If they refuse, Cloudflare in front is the route to per-bot control.
 
 ## /post: teletext ticker flat, full-bleed and draggable (14 Dec 2026, live in 0.13.2)
 
